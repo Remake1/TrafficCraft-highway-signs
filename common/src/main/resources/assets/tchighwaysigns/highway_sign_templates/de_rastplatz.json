@@ -1,0 +1,11 @@
+{
+    "category": "germany",
+    "width": 3,
+    "height": 2,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "{parking}", "scale": 2 },
+        { "text": "1000 m", "scale": 1.75 }
+    ]
+}

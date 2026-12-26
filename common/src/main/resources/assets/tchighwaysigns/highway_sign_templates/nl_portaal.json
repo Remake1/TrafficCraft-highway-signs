@@ -1,0 +1,14 @@
+{
+    "category": "netherlands",
+    "width": 6,
+    "height": 3,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "{nl_autosnelweg|A2}", "scale": 1.75 },
+        { "text": "Utrecht", "scale": 1.75 },
+        { "text": "'s-Hertogenbosch", "scale": 1.75 }
+    ],
+    "lanes": ["down", "down"],
+    "lane_scale": 2
+}

@@ -97,6 +97,9 @@ public class HighwaySignEditorScreen extends Screen {
         final int left = left();
         int y = PREVIEW_TOP + PREVIEW_HEIGHT + 4;
 
+        addRenderableWidget(Button.builder(Component.translatable(KEY + "templates"), b -> openTemplatePicker())
+            .bounds(left, 2, 66, 14).tooltip(Tooltip.create(Component.translatable(KEY + "templates.tooltip"))).build());
+
         // --- Row 1: size and border ---
         labels.add(new Label(Component.translatable(KEY + "size"), left, y + 5));
         addSizePicker(left + LABEL_WIDTH, y, "W", data.getWidth(), HighwaySignData.MIN_WIDTH, HighwaySignData.MAX_WIDTH, w -> data.setSize(w, data.getHeight()));
@@ -271,7 +274,7 @@ public class HighwaySignEditorScreen extends Screen {
             int step = hasShiftDown() ? values.length - 1 : 1;
             line.setArrowSide(values[(line.getArrowSide().ordinal() + step) % values.length]);
             requestRebuild();
-        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().name().toLowerCase())))).build());
+        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().getName())))).build());
         side.active = line.getArrow().isVisible();
         x += 32;
 
@@ -345,6 +348,13 @@ public class HighwaySignEditorScreen extends Screen {
         }
     }
 
+    /** Opens the template picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
+    private void openTemplatePicker() {
+        if (minecraft != null) {
+            minecraft.setScreen(new TemplatePickerScreen(this, template -> replaceContent(template, "template_applied")));
+        }
+    }
+
     private static float nextScale(float current, int direction) {
         int index = 2;
         for (int i = 0; i < SCALES.length; i++) {
@@ -397,14 +407,18 @@ public class HighwaySignEditorScreen extends Screen {
 
     /** Replaces everything in the editor with the copied sign. Applied to the world when "Done" is pressed. */
     private void paste() {
-        HighwaySignClipboard.paste().ifPresentOrElse(pasted -> {
-            data.set(pasted);
-            if (data.getLines().isEmpty()) {
-                data.getLines().add(new HighwaySignLine());
-            }
-            scrollOffset = 0;
-            setStatus(Component.translatable(KEY + "pasted"), false);
-        }, () -> setStatus(Component.translatable(KEY + "paste_invalid"), true));
+        HighwaySignClipboard.paste().ifPresentOrElse(pasted -> replaceContent(pasted, "pasted"),
+            () -> setStatus(Component.translatable(KEY + "paste_invalid"), true));
+    }
+
+    /** @param statusKey Translation key of the message shown afterwards. */
+    private void replaceContent(HighwaySignData content, String statusKey) {
+        data.set(content);
+        if (data.getLines().isEmpty()) {
+            data.getLines().add(new HighwaySignLine());
+        }
+        scrollOffset = 0;
+        setStatus(Component.translatable(KEY + statusKey), false);
     }
 
     private void setStatus(Component text, boolean error) {

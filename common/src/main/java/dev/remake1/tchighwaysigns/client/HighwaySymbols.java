@@ -92,16 +92,20 @@ public final class HighwaySymbols extends SimpleJsonResourceReloadListener {
     }
 
     private static HighwaySymbol.Label parseLabel(JsonObject json) {
-        String color = GsonHelper.getAsString(json, "color", "#FFFFFF");
-        if (!color.matches("#[0-9a-fA-F]{6}")) {
-            throw new JsonParseException("Invalid color '" + color + "', expected #RRGGBB");
-        }
         String example = GsonHelper.getAsString(json, "example", "1");
         if (example.length() > HighwaySignText.MAX_LABEL_LENGTH) {
             throw new JsonParseException("'example' is longer than " + HighwaySignText.MAX_LABEL_LENGTH + " characters");
         }
-        return new HighwaySymbol.Label(0xFF000000 | Integer.parseInt(color.substring(1), 16), GsonHelper.getAsFloat(json, "margin", 2.0f),
+        return new HighwaySymbol.Label(parseColor(GsonHelper.getAsString(json, "color", "#FFFFFF")), GsonHelper.getAsFloat(json, "margin", 2.0f),
             GsonHelper.getAsFloat(json, "top"), getSize(json, "height"), GsonHelper.getAsString(json, "prefix", ""), example);
+    }
+
+    /** @return The opaque ARGB color of a {@code #RRGGBB} text. */
+    static int parseColor(String color) {
+        if (!color.matches("#[0-9a-fA-F]{6}")) {
+            throw new JsonParseException("Invalid color '" + color + "', expected #RRGGBB");
+        }
+        return 0xFF000000 | Integer.parseInt(color.substring(1), 16);
     }
 
     private static HighwaySymbol.Variant parseVariant(JsonObject json, ResourceManager resourceManager) {

@@ -1,0 +1,12 @@
+{
+    "category": "netherlands",
+    "width": 5,
+    "height": 2,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "afrit 5", "scale": 1.25, "align": "left" },
+        { "text": "Breukelen", "scale": 2 },
+        { "text": "1200 m", "scale": 1.75 }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "category": "spain",
+    "width": 4,
+    "height": 2,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "Salida 55", "align": "right" },
+        { "text": "Guadalajara", "scale": 1.5, "align": "left" },
+        { "text": "Cuenca", "scale": 1.5, "align": "left", "arrow": "up_right", "arrow_side": "right" }
+    ]
+}

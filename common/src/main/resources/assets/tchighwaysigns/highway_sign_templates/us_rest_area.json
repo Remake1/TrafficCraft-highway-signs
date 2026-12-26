@@ -1,0 +1,11 @@
+{
+    "category": "usa",
+    "width": 4,
+    "height": 2,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "REST AREA", "scale": 2 },
+        { "text": "2 MILES", "scale": 1.75 }
+    ]
+}

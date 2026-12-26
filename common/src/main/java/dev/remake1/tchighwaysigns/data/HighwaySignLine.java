@@ -1,5 +1,7 @@
 package dev.remake1.tchighwaysigns.data;
 
+import java.util.Locale;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
@@ -38,6 +40,11 @@ public class HighwaySignLine {
 
         public boolean isNextToText() {
             return this == LEFT_OF_TEXT || this == RIGHT_OF_TEXT;
+        }
+
+        /** @return The name used in translation keys and templates, e.g. {@code left_of_text}. */
+        public String getName() {
+            return name().toLowerCase(Locale.ROOT);
         }
 
         public static ArrowSide getByIndex(int index) {

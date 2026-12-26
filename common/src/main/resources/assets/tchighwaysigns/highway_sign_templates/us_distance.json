@@ -1,0 +1,12 @@
+{
+    "category": "usa",
+    "width": 5,
+    "height": 2,
+    "background": "#006B3F",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "Springfield    18", "scale": 1.75, "align": "left" },
+        { "text": "St. Louis       96", "scale": 1.75, "align": "left" },
+        { "text": "Nashville     215", "scale": 1.75, "align": "left" }
+    ]
+}

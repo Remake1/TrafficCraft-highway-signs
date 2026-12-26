@@ -1,0 +1,13 @@
+{
+    "category": "germany",
+    "width": 5,
+    "height": 3,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "{de_autobahn|7}", "scale": 1.75 },
+        { "text": "Göttingen     48 km", "scale": 1.5, "align": "left" },
+        { "text": "Kassel        94 km", "scale": 1.5, "align": "left" },
+        { "text": "Würzburg   302 km", "scale": 1.5, "align": "left" }
+    ]
+}

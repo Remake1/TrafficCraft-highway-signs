@@ -1,0 +1,11 @@
+{
+    "category": "poland",
+    "width": 4,
+    "height": 2,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "{pl_wojewodzka|142}", "scale": 1.75, "align": "left" },
+        { "text": "Chociwel", "scale": 1.75, "align": "left", "arrow": "up_right", "arrow_side": "right" }
+    ]
+}

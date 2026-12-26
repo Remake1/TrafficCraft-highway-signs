@@ -1,0 +1,10 @@
+{
+    "category": "germany",
+    "width": 3,
+    "height": 1,
+    "background": "#003F87",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "Ausfahrt", "scale": 1.5, "arrow": "up_right", "arrow_side": "right" }
+    ]
+}

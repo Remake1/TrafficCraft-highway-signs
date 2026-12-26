@@ -6,6 +6,7 @@ import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.remake1.tchighwaysigns.HighwaySigns;
 import dev.remake1.tchighwaysigns.client.HighwaySignColors;
+import dev.remake1.tchighwaysigns.client.HighwaySignTemplates;
 import dev.remake1.tchighwaysigns.client.HighwaySymbols;
 import dev.remake1.tchighwaysigns.client.ber.HighwaySignBlockEntityRenderer;
 import dev.remake1.tchighwaysigns.registry.ModBlockEntities;
@@ -17,6 +18,7 @@ public final class ClientInit {
 
     public static void init() {
         ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new HighwaySymbols(), new ResourceLocation(HighwaySigns.MOD_ID, HighwaySymbols.DIRECTORY));
+        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, new HighwaySignTemplates(), new ResourceLocation(HighwaySigns.MOD_ID, HighwaySignTemplates.DIRECTORY));
 
         ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
             BlockEntityRendererRegistry.register(ModBlockEntities.HIGHWAY_SIGN_BLOCK_ENTITY.get(), HighwaySignBlockEntityRenderer::new);

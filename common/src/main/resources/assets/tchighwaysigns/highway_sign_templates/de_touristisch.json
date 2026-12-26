@@ -1,0 +1,11 @@
+{
+    "category": "germany",
+    "width": 4,
+    "height": 2,
+    "background": "#6B3A1E",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "Schloss", "scale": 1.5 },
+        { "text": "Neuschwanstein", "scale": 1.5 }
+    ]
+}

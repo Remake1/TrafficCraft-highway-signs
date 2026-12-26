@@ -1,0 +1,11 @@
+{
+    "category": "poland",
+    "width": 5,
+    "height": 2,
+    "background": "#006B3F",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "{pl_autostrada|7} Kraków", "scale": 1.75, "align": "left", "arrow": "up", "arrow_side": "left" },
+        { "text": "{pl_wojewodzka|719} Żyrardów", "scale": 1.75, "align": "left", "arrow": "right", "arrow_side": "left" }
+    ]
+}

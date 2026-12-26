@@ -22,10 +22,44 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
     - colors and lines: 3 lines per block of height, 128 characters per line;
     - route shields and pictograms inside the text (☆ button), see [below](#symbols);
     - per-line arrows, alignment, text size and colors, see [below](#line-colors);
+    - a predefined sign to start with (**Templates** button), see [below](#templates);
     - copy/paste of a whole sign.
 4. Changes apply when you press **Done**. At least one block of the resized sign must still be on a post.
 
 Breaking any block of a sign removes the whole sign.
+
+## Templates
+Press **Templates** in the editor and click a sign to load it. It replaces everything in the editor, including the size, and can then be edited like any other sign. Nothing changes in the world until you press **Done**.
+
+There are templates for the USA, Germany, the Netherlands, Poland and Spain, for example exits, overhead signs, distances and junctions.
+
+### Adding templates with a resource pack
+Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player who uses the template needs the resource pack.
+```json
+{
+    "category": "usa",
+    "width": 5,
+    "height": 3,
+    "background": "#006B3F",
+    "text_color": "#FFFFFF",
+    "lines": [
+        { "text": "EXIT 53B", "align": "right" },
+        { "text": "{us_interstate|55} SOUTH", "scale": 1.75 },
+        { "text": "EXIT ONLY", "scale": 2, "arrow": "down_right", "arrow_side": "right_of_text", "text_color": "#000000", "highlight": "#FFCC00", "highlight_area": "full_width" }
+    ],
+    "lanes": ["down", "down"],
+    "lane_scale": 2
+}
+```
+- Only `width` and `height` are required. `border` is `true` by default. Up to 3 lines per block of height.
+- `scale` and `lane_scale`: 0.5 to 2, in steps of 0.25 to match the editor.
+- `align`: `left`, `center`, `right`.
+- `arrow` and `lanes`: `none`, `up`, `up_left`, `up_right`, `left`, `right`, `down`, `down_left`, `down_right`, `exit_left`, `exit_right`.
+- `arrow_side`: `left`, `right` (edges of the sign), `left_of_text`, `right_of_text`.
+- `highlight_area`: `text`, `text_and_arrow`, `full_width`. Set `arrow_uses_line_color` to `false` to keep the arrow in the text color of the sign.
+- Names: `highway_sign_template.<namespace>.<name>` in a language file. Categories are shared with [symbols](#adding-symbols-with-a-resource-pack).
+
+Templates with errors are skipped, the reason is in the game log.
 
 ## Line colors
 Each line has two color buttons. Click to pick a color, shift-click to remove it.
