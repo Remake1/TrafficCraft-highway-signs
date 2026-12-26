@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import org.lwjgl.glfw.GLFW;
+
 import dev.remake1.tchighwaysigns.client.HighwaySignTemplates;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
 import dev.remake1.tchighwaysigns.data.HighwaySignTemplate;
@@ -37,6 +39,8 @@ public class TemplatePickerScreen extends Screen {
     private static final int CELL_STEP_Y = CELL_HEIGHT + 3;
     private static final int CELL_PADDING = 4;
     private static final int CELL_NAME_HEIGHT = 11;
+    private static final int SCROLLBAR_WIDTH = 4;
+    private static final int SCROLLBAR_COLOR = 0xFF202020;
     private static final float MAX_PIXELS_PER_BLOCK = 24.0f;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
     private static final int HINT_COLOR = 0xFFA0A0A0;
@@ -51,6 +55,7 @@ public class TemplatePickerScreen extends Screen {
     private final List<Button> cells = new ArrayList<>();
     private int scrollCategory = 0;
     private int scrollRow = 0;
+    private boolean draggingScrollbar = false;
 
     /**
      * @param parent The screen to return to.
@@ -136,6 +141,25 @@ public class TemplatePickerScreen extends Screen {
         }
     }
 
+    private boolean canScrollRows() {
+        return rowCount() > visibleRows();
+    }
+
+    /** The scroll bar is right of the grid, partly in the margin of the screen. */
+    private int scrollbarX() {
+        return left() + CONTENT_WIDTH - 2;
+    }
+
+    private int scrollbarHeight() {
+        return visibleRows() * CELL_STEP_Y - (CELL_STEP_Y - CELL_HEIGHT);
+    }
+
+    /** Centers the handle of the scroll bar at the mouse. */
+    private void dragScrollbar(double mouseY) {
+        final double position = (mouseY - GRID_TOP) / scrollbarHeight();
+        scrollRows((int)Math.round(position * rowCount() - visibleRows() / 2.0));
+    }
+
     private void pick(HighwaySignTemplate template) {
         onPicked.accept(template.data().copy());
         onClose();
@@ -156,6 +180,32 @@ public class TemplatePickerScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && canScrollRows() && mouseX >= scrollbarX() - 1 && mouseX < scrollbarX() + SCROLLBAR_WIDTH + 1
+            && mouseY >= GRID_TOP && mouseY < GRID_TOP + scrollbarHeight()) {
+            draggingScrollbar = true;
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar) {
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingScrollbar = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         final int step = (int)Math.signum(delta);
         if (mouseX < left() + CATEGORY_WIDTH) {
@@ -170,9 +220,15 @@ public class TemplatePickerScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.drawCenteredString(font, title, width / 2, 5, TEXT_COLOR);
-        if (rowCount() > visibleRows()) {
+        if (canScrollRows()) {
             Component scroll = Component.literal((scrollRow + 1) + "-" + (scrollRow + visibleRows()) + " / " + rowCount());
             graphics.drawString(font, scroll, left() + CONTENT_WIDTH - font.width(scroll), 5, HINT_COLOR);
+
+            final int x = scrollbarX();
+            final int barTop = GRID_TOP + scrollbarHeight() * scrollRow / rowCount();
+            final int barBottom = GRID_TOP + scrollbarHeight() * (scrollRow + visibleRows()) / rowCount();
+            graphics.fill(x, GRID_TOP, x + SCROLLBAR_WIDTH, GRID_TOP + scrollbarHeight(), SCROLLBAR_COLOR);
+            graphics.fill(x, barTop, x + SCROLLBAR_WIDTH, barBottom, draggingScrollbar ? TEXT_COLOR : HINT_COLOR);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
