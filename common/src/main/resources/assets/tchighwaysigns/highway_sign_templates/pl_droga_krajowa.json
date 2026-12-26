@@ -2,7 +2,7 @@
     "category": "poland",
     "width": 5,
     "height": 2,
-    "background": "#006B3F",
+    "background": "#00915A",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "{pl_autostrada|7} Kraków", "scale": 1.75, "align": "left", "arrow": "up", "arrow_side": "left" },

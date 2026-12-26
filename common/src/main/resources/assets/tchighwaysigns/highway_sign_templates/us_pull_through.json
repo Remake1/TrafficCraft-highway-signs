@@ -2,7 +2,7 @@
     "category": "usa",
     "width": 6,
     "height": 3,
-    "background": "#006B3F",
+    "background": "#00915A",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "{us_interstate|95} NORTH", "scale": 1.75 },

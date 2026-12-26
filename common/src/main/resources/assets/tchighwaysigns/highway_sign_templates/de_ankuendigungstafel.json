@@ -2,7 +2,7 @@
     "category": "germany",
     "width": 5,
     "height": 2,
-    "background": "#003F87",
+    "background": "#005BBF",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "62", "scale": 1.25, "align": "left", "arrow": "exit_right", "arrow_side": "left_of_text" },

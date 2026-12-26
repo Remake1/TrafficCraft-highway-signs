@@ -40,7 +40,7 @@ Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player 
     "category": "usa",
     "width": 5,
     "height": 3,
-    "background": "#006B3F",
+    "background": "#00915A",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "EXIT 53B", "align": "right" },

@@ -2,7 +2,7 @@
     "category": "spain",
     "width": 4,
     "height": 2,
-    "background": "#003F87",
+    "background": "#005BBF",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "Salida 55", "align": "right" },

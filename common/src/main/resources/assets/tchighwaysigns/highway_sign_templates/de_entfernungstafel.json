@@ -2,7 +2,7 @@
     "category": "germany",
     "width": 5,
     "height": 3,
-    "background": "#003F87",
+    "background": "#005BBF",
     "text_color": "#FFFFFF",
     "lines": [
         { "text": "{de_autobahn|7}", "scale": 1.75 },
