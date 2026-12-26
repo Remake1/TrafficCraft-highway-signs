@@ -1,0 +1,19 @@
+{
+    "category": "ukraine",
+    "height": 11,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 2.5,
+        "top": 2,
+        "height": 7,
+        "prefix": "Р-",
+        "example": "Р-67"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/ua_blue",
+            "width": 17,
+            "cap": 2
+        }
+    ]
+}

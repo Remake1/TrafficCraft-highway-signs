@@ -28,7 +28,7 @@ Breaking any block of a sign removes the whole sign.
 ## Templates
 Press **Templates** in the editor and click a sign to load it. It replaces everything in the editor, including the size, and can then be edited like any other sign. Nothing changes in the world until you press **✔**.
 
-There are templates for the USA, Germany, the Netherlands, Poland and Spain, for example exits, overhead signs, distances and junctions.
+There are templates for the USA, Germany, the Netherlands, Poland, Spain and Ukraine, for example exits, overhead signs, distances and junctions.
 
 ### Adding templates with a resource pack
 Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player who uses the template needs the resource pack.
@@ -50,7 +50,7 @@ Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player 
 }
 ```
 - Only `width` and `height` are required. `border` is `true` by default. Up to 3 lines per block of height.
-- `font`: `pixel` (default), `roadgeek`, `din_1451`, `russian_road_sign`, `overpass`.
+- `font`: `pixel` (default), `roadgeek`, `din_1451`, `russian_road_sign`, `road_ua`, `overpass`.
 - `scale` and `lane_scale`: 0.5 to 2, in steps of 0.25 to match the editor.
 - `align`: `left`, `center`, `right`.
 - `arrow` and `lanes`: `none`, `up`, `up_left`, `up_right`, `left`, `right`, `down`, `down_left`, `down_right`, `exit_left`, `exit_right`.
@@ -70,6 +70,7 @@ Press **Aa** in the sign settings to change the font of the sign, shift-click to
 | [Roadgeek 2014](https://github.com/sammdot/roadgeek-fonts) by Sammi De Guzman | USA (Highway Gothic, series E modified; series D in route shields) | MIT |
 | DIN 1451, based on Alte DIN 1451 Mittelschrift by [Peter Wiegel](http://www.peter-wiegel.de) | Germany | OFL 1.1 |
 | [Russian Road Sign](https://github.com/shoorick/russian-road-sign-font) by Alexander Sapozhnikov | Russia | CC BY-SA 3.0 |
+| [Road UA](https://agentyzmin.github.io/Road-UA-Font/) Medium by Andriy Konstantynov | Ukraine (since 2021) | CC BY-ND 4.0 (bundled unmodified) |
 | [Overpass](https://github.com/RedHatOfficial/Overpass) Bold | | OFL 1.1 |
 
 The built-in templates use the font of their country. Dutch signs and Spanish motorway signs use Roadgeek, because their real fonts are based on Highway Gothic. Polish signs and other Spanish signs use Overpass.
@@ -100,6 +101,7 @@ Symbols are part of the line text, so they can also be typed: `{us_interstate|95
 | Poland | `pl_autostrada`, `pl_wojewodzka` |
 | Germany | `de_autobahn`, `de_bundesstrasse`, `de_landesstrasse` |
 | Spain | `es_autovia`, `es_nacional`, `es_comarcal` |
+| Ukraine | `ua_european` (E), `ua_international` (М), `ua_national` (Н), `ua_regional` (Р), `ua_territorial` (Т) |
 | Pictograms | `airport`, `airport_white`, `bus_station`, `train_station`, `hospital`, `parking` |
 
 ### Adding symbols with a resource pack

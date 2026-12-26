@@ -1,0 +1,15 @@
+{
+    "category": "ukraine",
+    "width": 6,
+    "height": 3,
+    "background": "#00915A",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "{ua_international|М-06}{ua_european|E 40}", "scale": 1.75 },
+        { "text": "Київ", "scale": 2 },
+        { "text": "Kyiv", "scale": 1.25 }
+    ],
+    "lanes": ["down", "down"],
+    "lane_scale": 2
+}

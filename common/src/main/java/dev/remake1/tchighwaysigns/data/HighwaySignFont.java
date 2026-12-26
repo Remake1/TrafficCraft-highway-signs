@@ -24,6 +24,8 @@ public enum HighwaySignFont implements TranslatableEnum {
     DIN_1451(2, "din_1451", font("din_1451"), font("din_1451"), 0.4f, 0.4f),
     /** Russia. */
     RUSSIAN_ROAD_SIGN(3, "russian_road_sign", font("russian_road_sign"), font("russian_road_sign"), 0.8f, 0.8f),
+    /** Ukraine. */
+    ROAD_UA(5, "road_ua", font("road_ua"), font("road_ua"), 0.55f, 0.5f),
     OVERPASS(4, "overpass", font("overpass"), font("overpass"), 0.55f, 0.55f);
 
     private final int id;

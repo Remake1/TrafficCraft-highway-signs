@@ -1,0 +1,12 @@
+{
+    "category": "ukraine",
+    "width": 6,
+    "height": 2,
+    "background": "#00915A",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "{airport_white} аерп. Бориспіль", "scale": 1.75, "align": "left", "arrow": "right", "arrow_side": "right" },
+        { "text": "          Boryspil Airport", "scale": 1.25, "align": "left" }
+    ]
+}
