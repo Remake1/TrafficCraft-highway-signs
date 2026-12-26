@@ -21,11 +21,18 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
     - size, from 1×1 to 8×4 blocks (width × height);
     - colors and lines: 3 lines per block of height, 128 characters per line;
     - route shields and pictograms inside the text (☆ button), see [below](#symbols);
-    - per-line arrows, alignment, text size and colors;
+    - per-line arrows, alignment, text size and colors, see [below](#line-colors);
     - copy/paste of a whole sign.
 4. Changes apply when you press **Done**. At least one block of the resized sign must still be on a post.
 
 Breaking any block of a sign removes the whole sign.
+
+## Line colors
+Each line has two color buttons. Click to pick a color, shift-click to remove it.
+- **A**: text color. The picker also sets whether the arrow has the color of the line or of the sign.
+- **▢**: background color. The picker also sets what it covers: the text only, the text and arrow, or the full width of the sign. Full-width bands stay inside the border, and also work on lines without text.
+
+For a black-on-yellow "EXIT ONLY ↘", set the text color to black, the background to yellow and the background area to *Text and arrow* or *Full width*.
 
 ## Symbols
 Press **☆** next to a line to insert symbols. Enter a number first to use it for the inserted route shield.

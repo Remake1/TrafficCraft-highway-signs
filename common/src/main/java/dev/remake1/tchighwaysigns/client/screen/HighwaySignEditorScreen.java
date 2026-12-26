@@ -3,10 +3,12 @@ package dev.remake1.tchighwaysigns.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock.ResizeResult;
 import dev.remake1.tchighwaysigns.block.entity.HighwaySignBlockEntity;
 import dev.remake1.tchighwaysigns.client.HighwaySignClipboard;
+import dev.remake1.tchighwaysigns.data.HighlightArea;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignColorPresets;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
@@ -23,6 +25,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Editor for highway signs. Opened by right-clicking a highway sign with a wrench.
@@ -217,7 +220,7 @@ public class HighwaySignEditorScreen extends Screen {
             if ((current | 0xFF000000) == color) custom = false;
         }
         Button customButton = addRenderableWidget(Button.builder(Component.literal("..."), b -> {
-            openColorPicker(current, setter);
+            openColorPicker(current, setter, null);
         }).bounds(x, y, SWATCH_SIZE + 12, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "custom_color", String.format("#%06X", current & 0xFFFFFF)))).build());
         if (custom) {
             swatches.add(new Swatch(x + SWATCH_SIZE + 14, y, current, true));
@@ -251,9 +254,10 @@ public class HighwaySignEditorScreen extends Screen {
         }).bounds(x, y, 36, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.scale"))).build());
         x += 38;
 
-        addLineColorButton(x, y, "A", "line.text_color", line.getCustomTextColor(), data.getTextColor(), line::setTextColor);
+        addLineColorButton(x, y, "A", "line.text_color", line.getCustomTextColor(), data.getTextColor(), line::setTextColor, null, () -> arrowColorOption(line));
         x += SWATCH_SIZE + 2;
-        addLineColorButton(x, y, "\u25A2", "line.highlight", line.getHighlightColor(), HighwaySignColorPresets.WHITE, line::setHighlightColor);
+        addLineColorButton(x, y, "\u25A2", "line.highlight", line.getHighlightColor(), HighwaySignColorPresets.WHITE, line::setHighlightColor,
+            line.getHighlightArea().getValueTranslation(), () -> highlightAreaOption(line));
         x += SWATCH_SIZE + 2;
 
         addRenderableWidget(Button.builder(Component.literal(arrowSymbol(line.getArrow())), b -> {
@@ -291,27 +295,46 @@ public class HighwaySignEditorScreen extends Screen {
      * @param unsetLabel Shown on the button while no color is set.
      * @param current The current color or {@link HighwaySignLine#NO_COLOR}.
      * @param initial The color the picker starts with if no color is set.
+     * @param details Shown after the color in the tooltip if a color is set. Can be {@code null}.
+     * @param option Creates the additional setting shown in the color picker.
      */
-    private void addLineColorButton(int x, int y, String unsetLabel, String tooltipKey, int current, int initial, IntConsumer setter) {
+    private void addLineColorButton(int x, int y, String unsetLabel, String tooltipKey, int current, int initial, IntConsumer setter,
+        Component details, Supplier<ColorPickerScreen.Option<?>> option) {
         final boolean isSet = current != HighwaySignLine.NO_COLOR;
-        Component colorName = isSet ? Component.literal(String.format("#%06X", current & 0xFFFFFF)) : Component.translatable(KEY + tooltipKey + ".none");
+        MutableComponent colorName = isSet ? Component.literal(String.format("#%06X", current & 0xFFFFFF)) : Component.translatable(KEY + tooltipKey + ".none");
+        if (isSet && details != null) {
+            colorName.append(", ").append(details);
+        }
         addRenderableWidget(Button.builder(isSet ? Component.empty() : Component.literal(unsetLabel), b -> {
             if (hasShiftDown()) {
                 setter.accept(HighwaySignLine.NO_COLOR);
                 requestRebuild();
                 return;
             }
-            openColorPicker(isSet ? current : initial, setter);
+            openColorPicker(isSet ? current : initial, setter, option.get());
         }).bounds(x, y, SWATCH_SIZE, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + tooltipKey, colorName))).build());
         if (isSet) {
             swatches.add(new Swatch(x, y, current, false));
         }
     }
 
-    /** Opens the color picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
-    private void openColorPicker(int initialColor, IntConsumer setter) {
+    private static ColorPickerScreen.Option<Boolean> arrowColorOption(HighwaySignLine line) {
+        return new ColorPickerScreen.Option<>(Component.translatable(KEY + "line.arrow_color"), List.of(true, false), line.arrowUsesLineColor(),
+            useLineColor -> Component.translatable(KEY + "line.arrow_color." + (useLineColor ? "line" : "sign")), line::setArrowUsesLineColor);
+    }
+
+    private static ColorPickerScreen.Option<HighlightArea> highlightAreaOption(HighwaySignLine line) {
+        return new ColorPickerScreen.Option<>(Component.translatable(KEY + "line.highlight_area"), List.of(HighlightArea.values()), line.getHighlightArea(),
+            HighlightArea::getValueTranslation, line::setHighlightArea);
+    }
+
+    /**
+     * Opens the color picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes.
+     * @param option An additional setting shown in the picker or {@code null}.
+     */
+    private void openColorPicker(int initialColor, IntConsumer setter, ColorPickerScreen.Option<?> option) {
         if (minecraft != null) {
-            minecraft.setScreen(new ColorPickerScreen(this, initialColor, setter));
+            minecraft.setScreen(new ColorPickerScreen(this, initialColor, setter, option));
         }
     }
 

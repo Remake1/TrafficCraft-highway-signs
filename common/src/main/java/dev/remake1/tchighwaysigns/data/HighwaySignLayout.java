@@ -22,6 +22,8 @@ public final class HighwaySignLayout {
 
     /** Distance between the sign border and its content. */
     public static final float PADDING = 2.0f / 16.0f;
+    /** Width of the border of the sign, see the {@code border_*} block models. */
+    public static final float BORDER_WIDTH = 1.0f / 16.0f;
     /** Size of one font pixel in blocks at line scale 1.0. */
     public static final float FONT_PIXEL = 1.0f / 32.0f;
     /** Vertical space of a line relative to the font line height. */
@@ -90,9 +92,10 @@ public final class HighwaySignLayout {
         float arrowX,
         float arrowY,
         float arrowSize,
-        /** Color of the text. Arrows always use the text color of the sign. */
+        /** Color of the text. */
         int color,
-        /** Color of the box behind the text or {@link HighwaySignLine#NO_COLOR}. */
+        int arrowColor,
+        /** Color of the box behind the line or {@link HighwaySignLine#NO_COLOR} if there is no visible box. */
         int highlightColor,
         float boxX0,
         float boxY0,
@@ -109,7 +112,7 @@ public final class HighwaySignLayout {
         }
 
         public boolean hasHighlight() {
-            return highlightColor != HighwaySignLine.NO_COLOR && hasContent();
+            return highlightColor != HighwaySignLine.NO_COLOR;
         }
     }
 
@@ -151,7 +154,7 @@ public final class HighwaySignLayout {
     }
 
     public boolean isEmpty() {
-        return laneArrows.isEmpty() && lines.stream().noneMatch(x -> x.hasContent() || x.hasArrow());
+        return laneArrows.isEmpty() && lines.stream().noneMatch(x -> x.hasContent() || x.hasArrow() || x.hasHighlight());
     }
 
     /**
@@ -277,17 +280,38 @@ public final class HighwaySignLayout {
                 x += partWidth(part, textWidth);
             }
 
-            // Box around the text and symbols. The font advance already contains 1 pixel of space after the last glyph.
+            // Box behind the line. The font advance already contains 1 pixel of space after the last glyph.
             final float pad = HIGHLIGHT_PADDING * textScale;
             final boolean endsWithText = parts.isEmpty() || !parts.get(parts.size() - 1).isSymbol();
-            final float boxX0 = textX - pad;
-            final float boxX1 = textX + scaledWidth + pad - (endsWithText ? textScale : 0);
             final float boxHalfHeight = Math.max(GLYPH_HEIGHT / 2.0f + HIGHLIGHT_PADDING, maxSymbolHeight(parts) / 2.0f + SYMBOL_PADDING) * textScale;
-            final float boxY0 = centerY - boxHalfHeight;
-            final float boxY1 = centerY + boxHalfHeight;
+            float boxX0 = textX - pad;
+            float boxX1 = textX + scaledWidth + pad - (endsWithText ? textScale : 0);
+            float boxY0 = centerY - boxHalfHeight;
+            float boxY1 = centerY + boxHalfHeight;
+            boolean boxVisible = !parts.isEmpty();
+
+            final float bandLeft = data.hasBorder() ? BORDER_WIDTH : 0;
+            final float bandRight = w - bandLeft;
+            if (line.getHighlightArea() == HighlightArea.FULL_WIDTH) {
+                // Bands are as high as their line, so the bands of neighbouring lines touch without a gap.
+                boxX0 = bandLeft;
+                boxX1 = bandRight;
+                boxY0 = y;
+                boxY1 = y + slotHeight;
+                boxVisible = true;
+            } else if (line.getHighlightArea() == HighlightArea.TEXT_AND_ARROW && arrow.isVisible()) {
+                boxX0 = Math.max(bandLeft, boxVisible ? Math.min(boxX0, arrowX - pad) : arrowX - pad);
+                boxX1 = Math.min(bandRight, boxVisible ? Math.max(boxX1, arrowX + arrowSize + pad) : arrowX + arrowSize + pad);
+                // The arrow is higher than the text if the text was scaled down to fit into the sign.
+                final float halfHeight = Math.max(boxHalfHeight, arrowSize / 2.0f + SYMBOL_PADDING * pixel);
+                boxY0 = centerY - halfHeight;
+                boxY1 = centerY + halfHeight;
+                boxVisible = true;
+            }
 
             result.add(new LineLayout(texts, symbolRuns, textY, textScale, arrow, arrowX, arrowY, arrowSize,
-                line.getTextColor(data.getTextColor()), line.getHighlightColor(), boxX0, boxY0, boxX1, boxY1));
+                line.getTextColor(data.getTextColor()), line.getArrowColor(data.getTextColor()),
+                boxVisible ? line.getHighlightColor() : HighwaySignLine.NO_COLOR, boxX0, boxY0, boxX1, boxY1));
             y += slotHeight;
         }
         return new HighwaySignLayout(w, h, result, laneResult);

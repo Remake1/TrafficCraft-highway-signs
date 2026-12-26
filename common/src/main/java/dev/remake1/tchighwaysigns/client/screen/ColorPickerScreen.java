@@ -1,12 +1,16 @@
 package dev.remake1.tchighwaysigns.client.screen;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,6 +29,8 @@ public class ColorPickerScreen extends Screen {
     private static final int HUE_BAR_WIDTH = 12;
     private static final int PANEL_WIDTH = 230;
     private static final int PANEL_HEIGHT = 140;
+    /** Additional height of the panel if there is an option. */
+    private static final int OPTION_HEIGHT = 24;
     private static final int FIELD_LABEL_WIDTH = 26;
     private static final int FIELD_HEIGHT = 16;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
@@ -33,14 +39,47 @@ public class ColorPickerScreen extends Screen {
 
     private enum DragTarget { NONE, SQUARE, HUE }
 
+    /**
+     * An additional setting that belongs to the color, shown as a button below the picker. Like the color, the
+     * selected value is only passed on when "Done" is pressed.
+     */
+    public static final class Option<T> {
+        private final Component label;
+        private final List<T> values;
+        private final Function<T, Component> valueName;
+        private final Consumer<T> onPicked;
+        private T value;
+
+        public Option(Component label, List<T> values, T initialValue, Function<T, Component> valueName, Consumer<T> onPicked) {
+            this.label = label;
+            this.values = values;
+            this.value = initialValue;
+            this.valueName = valueName;
+            this.onPicked = onPicked;
+        }
+
+        private CycleButton<T> createButton(int x, int y, int width) {
+            return CycleButton.builder(valueName).withValues(values).withInitialValue(value)
+                .create(x, y, width, 20, label, (button, newValue) -> value = newValue);
+        }
+
+        private void apply() {
+            onPicked.accept(value);
+        }
+    }
+
     private final Screen parent;
     private final int initialRgb;
     private final IntConsumer onPicked;
+    /** Can be {@code null}. */
+    private final Option<?> option;
 
     // The color is kept as HSV so that the hue survives while saturation or brightness is 0.
     private float hue;
     private float saturation;
     private float brightness;
+    /** The current color. Not calculated from HSV if it was entered as RGB, because the conversion is not exact. */
+    private int rgb;
 
     private DragTarget dragTarget = DragTarget.NONE;
     /** Set while the text fields are updated from code, so that their responders do not feed the values back. */
@@ -55,12 +94,14 @@ public class ColorPickerScreen extends Screen {
      * @param parent The screen to return to.
      * @param initialColor The color the picker starts with (alpha is ignored).
      * @param onPicked Receives the picked color as opaque ARGB when "Done" is pressed.
+     * @param option An additional setting or {@code null}.
      */
-    public ColorPickerScreen(Screen parent, int initialColor, IntConsumer onPicked) {
+    public ColorPickerScreen(Screen parent, int initialColor, IntConsumer onPicked, Option<?> option) {
         super(Component.translatable(KEY + "title"));
         this.parent = parent;
         this.initialRgb = initialColor & 0xFFFFFF;
         this.onPicked = onPicked;
+        this.option = option;
         setFromRgb(initialRgb);
     }
 
@@ -78,7 +119,11 @@ public class ColorPickerScreen extends Screen {
     }
 
     private int pickerTop() {
-        return (height - PANEL_HEIGHT) / 2 + 14;
+        return (height - PANEL_HEIGHT - optionHeight()) / 2 + 14;
+    }
+
+    private int optionHeight() {
+        return option == null ? 0 : OPTION_HEIGHT;
     }
 
     private int hueBarX() {
@@ -109,7 +154,11 @@ public class ColorPickerScreen extends Screen {
         hexBox.setResponder(this::onHexChanged);
         addRenderableWidget(hexBox);
 
-        final int buttonY = pickerTop() + PICKER_SIZE + 6;
+        if (option != null) {
+            addRenderableWidget(option.createButton(left(), pickerTop() + PICKER_SIZE + 6, PANEL_WIDTH));
+        }
+
+        final int buttonY = pickerTop() + PICKER_SIZE + 6 + optionHeight();
         final int buttonWidth = PANEL_WIDTH / 2 - 2;
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> done()).bounds(left(), buttonY, buttonWidth, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left() + PANEL_WIDTH - buttonWidth, buttonY, buttonWidth, 20).build());
@@ -128,10 +177,11 @@ public class ColorPickerScreen extends Screen {
     // --- Color state ---
 
     private int currentRgb() {
-        return Mth.hsvToRgb(hue, saturation, brightness) & 0xFFFFFF;
+        return rgb;
     }
 
     private void setFromRgb(int rgb) {
+        this.rgb = rgb;
         float r = ((rgb >> 16) & 0xFF) / 255.0f;
         float g = ((rgb >> 8) & 0xFF) / 255.0f;
         float b = (rgb & 0xFF) / 255.0f;
@@ -205,6 +255,9 @@ public class ColorPickerScreen extends Screen {
 
     private void done() {
         onPicked.accept(0xFF000000 | currentRgb());
+        if (option != null) {
+            option.apply();
+        }
         onClose();
     }
 
@@ -258,6 +311,7 @@ public class ColorPickerScreen extends Screen {
                 return;
             }
         }
+        rgb = Mth.hsvToRgb(hue, saturation, brightness) & 0xFFFFFF;
         updateFields(null);
     }
 
@@ -315,8 +369,8 @@ public class ColorPickerScreen extends Screen {
         final int left = left();
         final int top = pickerTop();
         final int panelTop = top - 20;
-        graphics.fill(left - 6, panelTop, left + PANEL_WIDTH + 6, top + PICKER_SIZE + 32, PANEL_COLOR);
-        graphics.renderOutline(left - 6, panelTop, PANEL_WIDTH + 12, PICKER_SIZE + 52, PANEL_BORDER_COLOR);
+        graphics.fill(left - 6, panelTop, left + PANEL_WIDTH + 6, top + PICKER_SIZE + 32 + optionHeight(), PANEL_COLOR);
+        graphics.renderOutline(left - 6, panelTop, PANEL_WIDTH + 12, PICKER_SIZE + 52 + optionHeight(), PANEL_BORDER_COLOR);
         graphics.drawString(font, title, left, panelTop + 6, TEXT_COLOR);
 
         renderSquare(graphics, left, top);

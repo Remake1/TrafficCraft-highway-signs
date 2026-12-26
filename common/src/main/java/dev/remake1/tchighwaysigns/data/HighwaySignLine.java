@@ -21,6 +21,8 @@ public class HighwaySignLine {
     private static final String NBT_ARROW_SIDE = "ArrowSide";
     private static final String NBT_TEXT_COLOR = "TextColor";
     private static final String NBT_HIGHLIGHT = "Highlight";
+    private static final String NBT_HIGHLIGHT_AREA = "HighlightArea";
+    private static final String NBT_ARROW_LINE_COLOR = "ArrowLineColor";
     /** Legacy (before {@link #NBT_ARROW_SIDE}): only left or right edge. */
     private static final String NBT_ARROW_RIGHT = "ArrowRight";
 
@@ -50,8 +52,11 @@ public class HighwaySignLine {
     private ArrowSide arrowSide;
     /** Text color of this line or {@link #NO_COLOR} to use the text color of the sign. */
     private int textColor = NO_COLOR;
-    /** Background color of the box around the text of this line or {@link #NO_COLOR} for no box. */
+    /** Whether the arrow has the text color of this line instead of the text color of the sign. */
+    private boolean arrowUsesLineColor = true;
+    /** Background color of the {@link #highlightArea} of this line or {@link #NO_COLOR} for no background. */
     private int highlightColor = NO_COLOR;
+    private HighlightArea highlightArea = HighlightArea.TEXT;
 
     /** Valid colors are always opaque, so 0 can be used as "not set". */
     public static final int NO_COLOR = 0;
@@ -71,7 +76,9 @@ public class HighwaySignLine {
     public HighwaySignLine copy() {
         HighwaySignLine line = new HighwaySignLine(text, scale, alignment, arrow, arrowSide);
         line.textColor = textColor;
+        line.arrowUsesLineColor = arrowUsesLineColor;
         line.highlightColor = highlightColor;
+        line.highlightArea = highlightArea;
         return line;
     }
 
@@ -134,18 +141,40 @@ public class HighwaySignLine {
         this.textColor = color == NO_COLOR ? NO_COLOR : color | 0xFF000000;
     }
 
+    public boolean arrowUsesLineColor() {
+        return arrowUsesLineColor;
+    }
+
+    /** @param arrowUsesLineColor {@code false} to always show the arrow in the text color of the sign. */
+    public void setArrowUsesLineColor(boolean arrowUsesLineColor) {
+        this.arrowUsesLineColor = arrowUsesLineColor;
+    }
+
+    /** @return The color of the arrow of this line. */
+    public int getArrowColor(int signTextColor) {
+        return arrowUsesLineColor ? getTextColor(signTextColor) : signTextColor;
+    }
+
     public boolean hasHighlight() {
         return highlightColor != NO_COLOR;
     }
 
-    /** @return The background color of the box around the text or {@link #NO_COLOR}. */
+    /** @return The background color of the {@link #getHighlightArea() highlight area} or {@link #NO_COLOR}. */
     public int getHighlightColor() {
         return highlightColor;
     }
 
-    /** @param color The background color of the box around the text or {@link #NO_COLOR} for no box. */
+    /** @param color The background color of the highlight area or {@link #NO_COLOR} for no background. */
     public void setHighlightColor(int color) {
         this.highlightColor = color == NO_COLOR ? NO_COLOR : color | 0xFF000000;
+    }
+
+    public HighlightArea getHighlightArea() {
+        return highlightArea;
+    }
+
+    public void setHighlightArea(HighlightArea highlightArea) {
+        this.highlightArea = highlightArea == null ? HighlightArea.TEXT : highlightArea;
     }
 
     /** Clamps all values into their valid ranges. Must be called on data received from clients. */
@@ -171,7 +200,9 @@ public class HighwaySignLine {
         nbt.putByte(NBT_ARROW, (byte)arrow.getId());
         nbt.putByte(NBT_ARROW_SIDE, (byte)arrowSide.ordinal());
         if (hasCustomTextColor()) nbt.putInt(NBT_TEXT_COLOR, textColor);
+        nbt.putBoolean(NBT_ARROW_LINE_COLOR, arrowUsesLineColor);
         if (hasHighlight()) nbt.putInt(NBT_HIGHLIGHT, highlightColor);
+        nbt.putByte(NBT_HIGHLIGHT_AREA, (byte)highlightArea.getId());
         return nbt;
     }
 
@@ -184,7 +215,10 @@ public class HighwaySignLine {
             nbt.contains(NBT_ARROW_SIDE) ? ArrowSide.getByIndex(nbt.getByte(NBT_ARROW_SIDE)) : (nbt.getBoolean(NBT_ARROW_RIGHT) ? ArrowSide.RIGHT : ArrowSide.LEFT)
         );
         line.setTextColor(nbt.getInt(NBT_TEXT_COLOR));
+        // Arrows of older signs always had the text color of the sign. Keep their look if the line has another color.
+        line.setArrowUsesLineColor(nbt.contains(NBT_ARROW_LINE_COLOR) ? nbt.getBoolean(NBT_ARROW_LINE_COLOR) : !line.hasCustomTextColor());
         line.setHighlightColor(nbt.getInt(NBT_HIGHLIGHT));
+        line.setHighlightArea(HighlightArea.getById(nbt.getByte(NBT_HIGHLIGHT_AREA)));
         return line;
     }
 }

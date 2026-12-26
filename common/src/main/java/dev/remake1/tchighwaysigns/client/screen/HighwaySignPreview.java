@@ -31,7 +31,7 @@ final class HighwaySignPreview {
 
         graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
         if (data.hasBorder()) {
-            int b = Math.max(1, Math.round(pixelsPerBlock / 16.0f));
+            int b = Math.max(1, Math.round(pixelsPerBlock * HighwaySignLayout.BORDER_WIDTH));
             graphics.fill(x, y, x + w, y + b, textColor);
             graphics.fill(x, y + h - b, x + w, y + h, textColor);
             graphics.fill(x, y, x + b, y + h, textColor);
@@ -67,7 +67,7 @@ final class HighwaySignPreview {
             }
 
             if (line.hasArrow()) {
-                drawArrow(graphics, x, y, pixelsPerBlock, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), textColor);
+                drawArrow(graphics, x, y, pixelsPerBlock, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), line.arrowColor());
             }
         }
 
