@@ -1,0 +1,6 @@
+{
+    "providers": [
+        { "type": "ttf", "file": "tchighwaysigns:russian_road_sign.ttf", "size": 16.9875, "oversample": 8, "shift": [0, -1.25] },
+        { "type": "reference", "id": "tchighwaysigns:overpass" }
+    ]
+}

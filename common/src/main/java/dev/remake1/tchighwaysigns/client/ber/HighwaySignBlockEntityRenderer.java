@@ -69,7 +69,7 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
             return;
         }
 
-        HighwaySignLayout layout = blockEntity.getLayout(font::width, font.lineHeight, HighwaySymbols::get, HighwaySymbols.getVersion());
+        HighwaySignLayout layout = blockEntity.getLayout(font.getSplitter()::stringWidth, font.lineHeight, HighwaySymbols::get, HighwaySymbols.getVersion());
         if (layout.isEmpty()) {
             return;
         }

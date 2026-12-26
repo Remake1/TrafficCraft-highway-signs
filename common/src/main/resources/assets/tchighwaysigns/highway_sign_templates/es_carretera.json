@@ -4,6 +4,7 @@
     "height": 2,
     "background": "#FFFFFF",
     "text_color": "#000000",
+    "font": "overpass",
     "lines": [
         { "text": "{es_nacional|N-1} Burgos", "scale": 1.75, "align": "left", "arrow": "up", "arrow_side": "left" },
         { "text": "{es_comarcal|C-142} Soria", "scale": 1.75, "align": "left", "arrow": "right", "arrow_side": "left" }

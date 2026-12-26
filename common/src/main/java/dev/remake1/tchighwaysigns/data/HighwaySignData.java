@@ -26,6 +26,7 @@ public class HighwaySignData {
     private static final String NBT_BACKGROUND = "Background";
     private static final String NBT_TEXT_COLOR = "TextColor";
     private static final String NBT_BORDER = "Border";
+    private static final String NBT_FONT = "Font";
     private static final String NBT_LINES = "Lines";
     private static final String NBT_LANE_ARROWS = "LaneArrows";
     private static final String NBT_LANE_SCALE = "LaneScale";
@@ -35,6 +36,7 @@ public class HighwaySignData {
     private int backgroundColor;
     private int textColor;
     private boolean border;
+    private HighwaySignFont font = HighwaySignFont.PIXEL;
     private final List<HighwaySignLine> lines = new ArrayList<>();
     /** One arrow per lane, shown evenly distributed in a row at the bottom of the sign. */
     private final List<HighwayArrow> laneArrows = new ArrayList<>();
@@ -55,6 +57,7 @@ public class HighwaySignData {
         data.backgroundColor = backgroundColor;
         data.textColor = textColor;
         data.border = border;
+        data.font = font;
         lines.forEach(x -> data.lines.add(x.copy()));
         data.laneArrows.addAll(laneArrows);
         data.laneArrowScale = laneArrowScale;
@@ -68,6 +71,7 @@ public class HighwaySignData {
         this.backgroundColor = other.backgroundColor;
         this.textColor = other.textColor;
         this.border = other.border;
+        this.font = other.font;
         this.lines.clear();
         other.lines.forEach(x -> this.lines.add(x.copy()));
         this.laneArrows.clear();
@@ -119,6 +123,15 @@ public class HighwaySignData {
 
     public void setBorder(boolean border) {
         this.border = border;
+    }
+
+    /** @return The font of all lines and route shields. */
+    public HighwaySignFont getFont() {
+        return font;
+    }
+
+    public void setFont(HighwaySignFont font) {
+        this.font = font == null ? HighwaySignFont.PIXEL : font;
     }
 
     /** @return The mutable list of lines. */
@@ -174,6 +187,7 @@ public class HighwaySignData {
         nbt.putInt(NBT_BACKGROUND, backgroundColor);
         nbt.putInt(NBT_TEXT_COLOR, textColor);
         nbt.putBoolean(NBT_BORDER, border);
+        if (font != HighwaySignFont.PIXEL) nbt.putByte(NBT_FONT, (byte)font.getId());
         ListTag list = new ListTag();
         lines.forEach(x -> list.add(x.toNbt()));
         nbt.put(NBT_LINES, list);
@@ -195,6 +209,7 @@ public class HighwaySignData {
         if (nbt.contains(NBT_BACKGROUND)) data.backgroundColor = nbt.getInt(NBT_BACKGROUND);
         if (nbt.contains(NBT_TEXT_COLOR)) data.textColor = nbt.getInt(NBT_TEXT_COLOR);
         if (nbt.contains(NBT_BORDER)) data.border = nbt.getBoolean(NBT_BORDER);
+        data.font = HighwaySignFont.getById(nbt.getByte(NBT_FONT));
         ListTag list = nbt.getList(NBT_LINES, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             data.lines.add(HighwaySignLine.fromNbt(list.getCompound(i)));

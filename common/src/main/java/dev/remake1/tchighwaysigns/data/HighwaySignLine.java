@@ -25,6 +25,7 @@ public class HighwaySignLine {
     private static final String NBT_HIGHLIGHT = "Highlight";
     private static final String NBT_HIGHLIGHT_AREA = "HighlightArea";
     private static final String NBT_ARROW_LINE_COLOR = "ArrowLineColor";
+    private static final String NBT_STICK_TO_BOTTOM = "StickToBottom";
     /** Legacy (before {@link #NBT_ARROW_SIDE}): only left or right edge. */
     private static final String NBT_ARROW_RIGHT = "ArrowRight";
 
@@ -64,6 +65,8 @@ public class HighwaySignLine {
     /** Background color of the {@link #highlightArea} of this line or {@link #NO_COLOR} for no background. */
     private int highlightColor = NO_COLOR;
     private HighlightArea highlightArea = HighlightArea.TEXT;
+    /** Whether this line is at the bottom of the sign instead of being centered together with the other lines. */
+    private boolean stickToBottom = false;
 
     /** Valid colors are always opaque, so 0 can be used as "not set". */
     public static final int NO_COLOR = 0;
@@ -86,6 +89,7 @@ public class HighwaySignLine {
         line.arrowUsesLineColor = arrowUsesLineColor;
         line.highlightColor = highlightColor;
         line.highlightArea = highlightArea;
+        line.stickToBottom = stickToBottom;
         return line;
     }
 
@@ -184,6 +188,15 @@ public class HighwaySignLine {
         this.highlightArea = highlightArea == null ? HighlightArea.TEXT : highlightArea;
     }
 
+    public boolean sticksToBottom() {
+        return stickToBottom;
+    }
+
+    /** @param stickToBottom {@code true} to place this line at the bottom of the sign, below all other lines and the lane arrows. */
+    public void setStickToBottom(boolean stickToBottom) {
+        this.stickToBottom = stickToBottom;
+    }
+
     /** Clamps all values into their valid ranges. Must be called on data received from clients. */
     public void sanitize() {
         if (text.length() > MAX_TEXT_LENGTH) {
@@ -210,6 +223,7 @@ public class HighwaySignLine {
         nbt.putBoolean(NBT_ARROW_LINE_COLOR, arrowUsesLineColor);
         if (hasHighlight()) nbt.putInt(NBT_HIGHLIGHT, highlightColor);
         nbt.putByte(NBT_HIGHLIGHT_AREA, (byte)highlightArea.getId());
+        if (stickToBottom) nbt.putBoolean(NBT_STICK_TO_BOTTOM, true);
         return nbt;
     }
 
@@ -226,6 +240,7 @@ public class HighwaySignLine {
         line.setArrowUsesLineColor(nbt.contains(NBT_ARROW_LINE_COLOR) ? nbt.getBoolean(NBT_ARROW_LINE_COLOR) : !line.hasCustomTextColor());
         line.setHighlightColor(nbt.getInt(NBT_HIGHLIGHT));
         line.setHighlightArea(HighlightArea.getById(nbt.getByte(NBT_HIGHLIGHT_AREA)));
+        line.setStickToBottom(nbt.getBoolean(NBT_STICK_TO_BOTTOM));
         return line;
     }
 }

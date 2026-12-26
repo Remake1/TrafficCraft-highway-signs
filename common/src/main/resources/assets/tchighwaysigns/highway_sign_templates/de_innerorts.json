@@ -4,6 +4,7 @@
     "height": 2,
     "background": "#FFFFFF",
     "text_color": "#000000",
+    "font": "din_1451",
     "lines": [
         { "text": "Zentrum", "scale": 1.5, "align": "left", "arrow": "up", "arrow_side": "left" },
         { "text": "{train_station} Bahnhof", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left" },

@@ -12,6 +12,7 @@ import dev.remake1.tchighwaysigns.data.HighlightArea;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignColorPresets;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
+import dev.remake1.tchighwaysigns.data.HighwaySignFont;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine.ArrowSide;
 import dev.remake1.tchighwaysigns.data.TextAlignment;
@@ -100,14 +101,20 @@ public class HighwaySignEditorScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable(KEY + "templates"), b -> openTemplatePicker())
             .bounds(left, 2, 66, 14).tooltip(Tooltip.create(Component.translatable(KEY + "templates.tooltip"))).build());
 
-        // --- Row 1: size and border ---
+        // --- Row 1: size, font and border ---
         labels.add(new Label(Component.translatable(KEY + "size"), left, y + 5));
         addSizePicker(left + LABEL_WIDTH, y, "W", data.getWidth(), HighwaySignData.MIN_WIDTH, HighwaySignData.MAX_WIDTH, w -> data.setSize(w, data.getHeight()));
         addSizePicker(left + LABEL_WIDTH + 70, y, "H", data.getHeight(), HighwaySignData.MIN_HEIGHT, HighwaySignData.MAX_HEIGHT, h -> data.setSize(data.getWidth(), h));
+        addRenderableWidget(Button.builder(data.getFont().format("Aa"), b -> {
+            HighwaySignFont[] values = HighwaySignFont.values();
+            int step = hasShiftDown() ? values.length - 1 : 1;
+            data.setFont(values[(data.getFont().ordinal() + step) % values.length]);
+            requestRebuild();
+        }).bounds(left + CONTENT_WIDTH - 96, y, 24, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "font", data.getFont().getValueTranslation()))).build());
         addRenderableWidget(Button.builder(Component.translatable(KEY + "border").append(": ").append(CommonComponents.optionStatus(data.hasBorder())), b -> {
             data.setBorder(!data.hasBorder());
             requestRebuild();
-        }).bounds(left + CONTENT_WIDTH - 90, y, 90, WIDGET_HEIGHT).build());
+        }).bounds(left + CONTENT_WIDTH - 70, y, 70, WIDGET_HEIGHT).build());
         y += ROW_HEIGHT;
 
         // --- Row 2 and 3: colors ---
@@ -242,14 +249,21 @@ public class HighwaySignEditorScreen extends Screen {
         x += 70;
 
         addRenderableWidget(Button.builder(Component.literal("\u2606"), b -> openSymbolPicker(line))
-            .bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.symbols"))).build());
-        x += 22;
+            .bounds(x, y, 18, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.symbols"))).build());
+        x += 20;
 
         addRenderableWidget(Button.builder(Component.literal(alignmentSymbol(line.getAlignment())), b -> {
             line.setAlignment(line.getAlignment().next());
             requestRebuild();
-        }).bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.alignment", line.getAlignment().getValueTranslation()))).build());
-        x += 22;
+        }).bounds(x, y, 18, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.alignment", line.getAlignment().getValueTranslation()))).build());
+        x += 20;
+
+        addRenderableWidget(Button.builder(Component.literal(line.sticksToBottom() ? "\u2913" : "\u2195"), b -> {
+            line.setStickToBottom(!line.sticksToBottom());
+            requestRebuild();
+        }).bounds(x, y, 18, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.position",
+            Component.translatable(KEY + "line.position." + (line.sticksToBottom() ? "bottom" : "centered"))))).build());
+        x += 20;
 
         addRenderableWidget(Button.builder(Component.literal(String.format("%.2fx", line.getScale())), b -> {
             line.setScale(nextScale(line.getScale(), hasShiftDown() ? -1 : 1));
@@ -266,17 +280,17 @@ public class HighwaySignEditorScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal(arrowSymbol(line.getArrow())), b -> {
             line.setArrow(cycleArrow(line.getArrow()));
             requestRebuild();
-        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow", line.getArrow().getValueTranslation()))).build());
-        x += 32;
+        }).bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow", line.getArrow().getValueTranslation()))).build());
+        x += 22;
 
         Button side = addRenderableWidget(Button.builder(Component.literal(arrowSideSymbol(line.getArrowSide())), b -> {
             ArrowSide[] values = ArrowSide.values();
             int step = hasShiftDown() ? values.length - 1 : 1;
             line.setArrowSide(values[(line.getArrowSide().ordinal() + step) % values.length]);
             requestRebuild();
-        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().getName())))).build());
+        }).bounds(x, y, 26, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().getName())))).build());
         side.active = line.getArrow().isVisible();
-        x += 32;
+        x += 28;
 
         addRenderableWidget(Button.builder(Component.literal("✕"), b -> {
             data.getLines().remove(index);

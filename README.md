@@ -19,9 +19,11 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
     - on a horizontal post (gantry), only the two sides across it.
 3. Right-click the sign with a **wrench** to open the editor. In the editor you can set:
     - size, from 1×1 to 8×4 blocks (width × height);
+    - font of the sign (**Aa** button), see [below](#fonts);
     - colors and lines: 3 lines per block of height, 128 characters per line;
     - route shields and pictograms inside the text (☆ button), see [below](#symbols);
     - per-line arrows, alignment, text size and colors, see [below](#line-colors);
+    - lines that stick to the bottom of the sign, see [below](#line-position);
     - a predefined sign to start with (**Templates** button), see [below](#templates);
     - copy/paste of a whole sign.
 4. Changes apply when you press **Done**. At least one block of the resized sign must still be on a post.
@@ -42,24 +44,42 @@ Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player 
     "height": 3,
     "background": "#00915A",
     "text_color": "#FFFFFF",
+    "font": "roadgeek",
     "lines": [
         { "text": "EXIT 53B", "align": "right" },
         { "text": "{us_interstate|55} SOUTH", "scale": 1.75 },
-        { "text": "EXIT ONLY", "scale": 2, "arrow": "down_right", "arrow_side": "right_of_text", "text_color": "#000000", "highlight": "#FFCC00", "highlight_area": "full_width" }
+        { "text": "EXIT ONLY", "scale": 2, "arrow": "down_right", "arrow_side": "right_of_text", "text_color": "#000000", "highlight": "#FFCC00", "highlight_area": "full_width", "stick_to_bottom": true }
     ],
     "lanes": ["down", "down"],
     "lane_scale": 2
 }
 ```
 - Only `width` and `height` are required. `border` is `true` by default. Up to 3 lines per block of height.
+- `font`: `pixel` (default), `roadgeek`, `din_1451`, `russian_road_sign`, `overpass`.
 - `scale` and `lane_scale`: 0.5 to 2, in steps of 0.25 to match the editor.
 - `align`: `left`, `center`, `right`.
 - `arrow` and `lanes`: `none`, `up`, `up_left`, `up_right`, `left`, `right`, `down`, `down_left`, `down_right`, `exit_left`, `exit_right`.
 - `arrow_side`: `left`, `right` (edges of the sign), `left_of_text`, `right_of_text`.
 - `highlight_area`: `text`, `text_and_arrow`, `full_width`. Set `arrow_uses_line_color` to `false` to keep the arrow in the text color of the sign.
+- `stick_to_bottom`: `true` places the line at the bottom of the sign, see [below](#line-position).
 - Names: `highway_sign_template.<namespace>.<name>` in a language file. Categories are shared with [symbols](#adding-symbols-with-a-resource-pack).
 
 Templates with errors are skipped, the reason is in the game log.
+
+## Fonts
+Press **Aa** to change the font of the sign, shift-click to go back. Route shields use the same font.
+
+| Font | Used in | License |
+|---|---|---|
+| Minecraft (default) | | |
+| [Roadgeek 2014](https://github.com/sammdot/roadgeek-fonts) by Sammi De Guzman | USA (Highway Gothic, series E modified; series D in route shields) | MIT |
+| DIN 1451, based on Alte DIN 1451 Mittelschrift by [Peter Wiegel](http://www.peter-wiegel.de) | Germany | OFL 1.1 |
+| [Russian Road Sign](https://github.com/shoorick/russian-road-sign-font) by Alexander Sapozhnikov | Russia | CC BY-SA 3.0 |
+| [Overpass](https://github.com/RedHatOfficial/Overpass) Bold | | OFL 1.1 |
+
+The built-in templates use the font of their country. Dutch signs and Spanish motorway signs use Roadgeek, because their real fonts are based on Highway Gothic. Polish signs and other Spanish signs use Overpass.
+
+Letters that a font does not have are shown in Overpass, or in the Minecraft font if Overpass does not have them either. The licenses and the changes made to the fonts are in [`font/licenses`](./common/src/main/resources/assets/tchighwaysigns/font/licenses/readme.txt).
 
 ## Line colors
 Each line has two color buttons. Click to pick a color, shift-click to remove it.
@@ -67,6 +87,11 @@ Each line has two color buttons. Click to pick a color, shift-click to remove it
 - **▢**: background color. The picker also sets what it covers: the text only, the text and arrow, or the full width of the sign. Full-width bands stay inside the border, and also work on lines without text.
 
 For a black-on-yellow "EXIT ONLY ↘", set the text color to black, the background to yellow and the background area to *Text and arrow* or *Full width*.
+
+## Line position
+Lines are centered vertically as a group. Press **↕** next to a line to stick it to the bottom of the sign (**⤓**), below all other lines and the lane arrows. The other lines are centered in the remaining space.
+
+A line with a full-width background touches the border of the sign. All other lines keep the normal margin.
 
 ## Symbols
 Press **☆** next to a line to insert symbols. Enter a number first to use it for the inserted route shield.

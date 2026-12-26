@@ -1,8 +1,9 @@
 package dev.remake1.tchighwaysigns.data;
 
 import java.util.List;
-import java.util.function.ToIntFunction;
+import java.util.function.ToDoubleFunction;
 
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -52,12 +53,12 @@ public record HighwaySymbol(ResourceLocation id, String category, float height, 
     }
 
     /** @return The width of this symbol with the given label, in font pixels. */
-    public float getWidth(String labelText, ToIntFunction<String> textWidth) {
+    public float getWidth(String labelText, HighwaySignFont font, ToDoubleFunction<FormattedText> textWidth) {
         Variant variant = getVariant(labelText);
         if (label == null || labelText.isEmpty() || variant.cap() <= 0) {
             return variant.width();
         }
-        return Math.max(variant.width(), visibleWidth(labelText, textWidth) * getLabelScale() + 2 * label.margin());
+        return Math.max(variant.width(), visibleWidth(labelText, font, textWidth) * getLabelScale() + 2 * label.margin());
     }
 
     /** @return The scale of the label if it does not have to shrink to fit. */
@@ -65,9 +66,9 @@ public record HighwaySymbol(ResourceLocation id, String category, float height, 
         return label == null ? 1.0f : label.height() / HighwaySignLayout.GLYPH_HEIGHT;
     }
 
-    /** The font advance contains 1 pixel of space after the last glyph, which must be ignored to center a label. */
-    static int visibleWidth(String text, ToIntFunction<String> textWidth) {
-        return Math.max(1, textWidth.applyAsInt(text) - 1);
+    /** The width of a text contains space before the first and after the last glyph, which must be ignored to center a label. */
+    static float visibleWidth(String text, HighwaySignFont font, ToDoubleFunction<FormattedText> textWidth) {
+        return Math.max(1, (float)textWidth.applyAsDouble(font.formatLabel(text)) - font.getLeadingSpace() - font.getTrailingSpace());
     }
 
     public String getTranslationKey() {

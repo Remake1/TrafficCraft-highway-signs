@@ -30,21 +30,24 @@ final class HighwaySignPreview {
         final int textColor = data.getTextColor();
 
         graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
+        final int b = data.hasBorder() ? Math.max(1, Math.round(pixelsPerBlock * HighwaySignLayout.BORDER_WIDTH)) : 0;
         if (data.hasBorder()) {
-            int b = Math.max(1, Math.round(pixelsPerBlock * HighwaySignLayout.BORDER_WIDTH));
             graphics.fill(x, y, x + w, y + b, textColor);
             graphics.fill(x, y + h - b, x + w, y + h, textColor);
             graphics.fill(x, y, x + b, y + h, textColor);
             graphics.fill(x + w - b, y, x + w, y + h, textColor);
         }
 
-        HighwaySignLayout layout = HighwaySignLayout.compute(data, font::width, font.lineHeight, HighwaySymbols::get);
+        HighwaySignLayout layout = HighwaySignLayout.compute(data, font.getSplitter()::stringWidth, font.lineHeight, HighwaySymbols::get);
         for (LineLayout line : layout.getLines()) {
             final int lineColor = line.color();
             if (line.hasHighlight()) {
+                // Rounding must not leave a gap between the border and a band at the bottom of the sign.
+                final float innerBottom = data.getHeight() - (data.hasBorder() ? HighwaySignLayout.BORDER_WIDTH : 0);
+                final int boxBottom = line.boxY1() > innerBottom - 0.001f ? y + h - b : Math.round(y + line.boxY1() * pixelsPerBlock);
                 graphics.fill(
                     Math.round(x + line.boxX0() * pixelsPerBlock), Math.round(y + line.boxY0() * pixelsPerBlock),
-                    Math.round(x + line.boxX1() * pixelsPerBlock), Math.round(y + line.boxY1() * pixelsPerBlock),
+                    Math.round(x + line.boxX1() * pixelsPerBlock), boxBottom,
                     line.highlightColor()
                 );
             }

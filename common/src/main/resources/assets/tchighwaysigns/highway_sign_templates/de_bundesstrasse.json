@@ -4,6 +4,7 @@
     "height": 2,
     "background": "#FFCC00",
     "text_color": "#000000",
+    "font": "din_1451",
     "lines": [
         { "text": "{de_autobahn|7} Kassel", "scale": 1.5, "align": "left", "arrow": "up", "arrow_side": "left", "text_color": "#FFFFFF", "arrow_uses_line_color": false, "highlight": "#005BBF" },
         { "text": "{de_bundesstrasse|27} Göttingen", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left" },

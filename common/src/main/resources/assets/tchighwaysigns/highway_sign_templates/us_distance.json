@@ -4,9 +4,10 @@
     "height": 2,
     "background": "#00915A",
     "text_color": "#FFFFFF",
+    "font": "roadgeek",
     "lines": [
-        { "text": "Springfield    18", "scale": 1.75, "align": "left" },
-        { "text": "St. Louis       96", "scale": 1.75, "align": "left" },
-        { "text": "Nashville     215", "scale": 1.75, "align": "left" }
+        { "text": "Springfield    18", "scale": 1.5, "align": "left" },
+        { "text": "St. Louis     103", "scale": 1.5, "align": "left" },
+        { "text": "Nashville    230", "scale": 1.5, "align": "left" }
     ]
 }

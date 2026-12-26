@@ -78,10 +78,12 @@ public class SymbolPickerScreen extends Screen {
         preview.setSize(PREVIEW_BLOCKS, 1);
         preview.setBackgroundColor(sign.getBackgroundColor());
         preview.setTextColor(sign.getTextColor());
+        preview.setFont(sign.getFont());
         preview.setBorder(false);
         previewLine.setAlignment(TextAlignment.CENTER);
         previewLine.setArrow(HighwayArrow.NONE);
         previewLine.setScale(HighwaySignLine.MAX_SCALE);
+        previewLine.setStickToBottom(false);
         preview.getLines().add(previewLine);
     }
 
@@ -254,9 +256,10 @@ public class SymbolPickerScreen extends Screen {
     /** Draws a symbol centered in its cell, scaled down if it is too large. */
     private void renderSymbol(GuiGraphics graphics, HighwaySymbol symbol, int x, int y) {
         final String label = labelFor(symbol);
-        final float symbolWidth = symbol.getWidth(label, font::width);
+        final float symbolWidth = symbol.getWidth(label, preview.getFont(), font.getSplitter()::stringWidth);
         final float scale = Math.min(1.0f, Math.min((CELL_WIDTH - 2) / symbolWidth, (CELL_HEIGHT - 4) / symbol.height()));
-        SymbolRun run = SymbolRun.create(symbol, label, x + (CELL_WIDTH - symbolWidth * scale) / 2.0f, y + CELL_HEIGHT / 2.0f, scale, font::width);
+        SymbolRun run = SymbolRun.create(symbol, label, x + (CELL_WIDTH - symbolWidth * scale) / 2.0f, y + CELL_HEIGHT / 2.0f, scale,
+            preview.getFont(), font.getSplitter()::stringWidth);
         HighwaySymbolRenderer.drawInGui(graphics, font, run, TEXT_COLOR);
     }
 }

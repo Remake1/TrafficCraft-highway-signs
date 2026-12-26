@@ -4,6 +4,7 @@
     "height": 1,
     "background": "#005BBF",
     "text_color": "#FFFFFF",
+    "font": "din_1451",
     "lines": [
         { "text": "Ausfahrt", "scale": 1.5, "arrow": "up_right", "arrow_side": "right" }
     ]

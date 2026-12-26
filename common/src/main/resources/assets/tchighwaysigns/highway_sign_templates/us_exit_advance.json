@@ -4,6 +4,7 @@
     "height": 3,
     "background": "#00915A",
     "text_color": "#FFFFFF",
+    "font": "roadgeek",
     "lines": [
         { "text": "EXIT 25", "align": "right" },
         { "text": "{us_route|66} WEST", "scale": 1.75 },

@@ -19,6 +19,7 @@ import dev.remake1.tchighwaysigns.HighwaySigns;
 import dev.remake1.tchighwaysigns.data.HighlightArea;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
+import dev.remake1.tchighwaysigns.data.HighwaySignFont;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine.ArrowSide;
 import dev.remake1.tchighwaysigns.data.HighwaySignTemplate;
@@ -77,6 +78,7 @@ public final class HighwaySignTemplates extends SimpleJsonResourceReloadListener
         if (json.has("background")) data.setBackgroundColor(getColor(json, "background"));
         if (json.has("text_color")) data.setTextColor(getColor(json, "text_color"));
         data.setBorder(GsonHelper.getAsBoolean(json, "border", true));
+        if (json.has("font")) data.setFont(getEnum(json, "font", HighwaySignFont.values(), HighwaySignFont::getName));
 
         for (JsonElement element : GsonHelper.getAsJsonArray(json, "lines", new JsonArray())) {
             if (!data.canAddLine()) {
@@ -111,6 +113,7 @@ public final class HighwaySignTemplates extends SimpleJsonResourceReloadListener
         line.setArrowUsesLineColor(GsonHelper.getAsBoolean(json, "arrow_uses_line_color", true));
         if (json.has("highlight")) line.setHighlightColor(getColor(json, "highlight"));
         if (json.has("highlight_area")) line.setHighlightArea(getEnum(json, "highlight_area", HighlightArea.values(), HighlightArea::getName));
+        line.setStickToBottom(GsonHelper.getAsBoolean(json, "stick_to_bottom", false));
         line.sanitize();
         return line;
     }

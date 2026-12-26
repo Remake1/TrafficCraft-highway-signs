@@ -4,6 +4,7 @@
     "height": 1,
     "background": "#FFCC00",
     "text_color": "#000000",
+    "font": "din_1451",
     "lines": [
         { "text": "Umleitung", "scale": 1.5, "arrow": "right", "arrow_side": "right" }
     ]

@@ -4,6 +4,7 @@
     "height": 2,
     "background": "#00915A",
     "text_color": "#FFFFFF",
+    "font": "overpass",
     "lines": [
         { "text": "{pl_autostrada|7} Kraków", "scale": 1.75, "align": "left", "arrow": "up", "arrow_side": "left" },
         { "text": "{pl_wojewodzka|719} Żyrardów", "scale": 1.75, "align": "left", "arrow": "right", "arrow_side": "left" }

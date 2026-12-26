@@ -4,6 +4,7 @@
     "height": 2,
     "background": "#00915A",
     "text_color": "#FFFFFF",
+    "font": "roadgeek",
     "lines": [
         { "text": "{us_route|66} Tulsa", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left" },
         { "text": "{us_interstate|44} Joplin", "scale": 1.5, "align": "left", "arrow": "right", "arrow_side": "left" }

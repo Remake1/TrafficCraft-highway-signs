@@ -1,7 +1,7 @@
 package dev.remake1.tchighwaysigns.block.entity;
 
 import java.util.function.Function;
-import java.util.function.ToIntFunction;
+import java.util.function.ToDoubleFunction;
 
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock;
 import dev.remake1.tchighwaysigns.client.ClientWrapper;
@@ -12,6 +12,7 @@ import dev.remake1.tchighwaysigns.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +53,7 @@ public class HighwaySignBlockEntity extends BlockEntity {
      * @param symbolsVersion Must change whenever {@code symbols} returns different symbols.
      * @return The cached layout of the sign content. Recomputed only after the data or the symbols have changed.
      */
-    public HighwaySignLayout getLayout(ToIntFunction<String> textWidth, int lineHeight, Function<ResourceLocation, HighwaySymbol> symbols, int symbolsVersion) {
+    public HighwaySignLayout getLayout(ToDoubleFunction<FormattedText> textWidth, int lineHeight, Function<ResourceLocation, HighwaySymbol> symbols, int symbolsVersion) {
         if (layout == null || layoutSymbolsVersion != symbolsVersion) {
             layout = HighwaySignLayout.compute(data, textWidth, lineHeight, symbols);
             layoutSymbolsVersion = symbolsVersion;
