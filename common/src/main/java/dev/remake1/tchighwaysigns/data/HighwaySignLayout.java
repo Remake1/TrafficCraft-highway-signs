@@ -24,7 +24,7 @@ public final class HighwaySignLayout {
 
     /** Distance between the sign border and its content. */
     public static final float PADDING = 2.0f / 16.0f;
-    /** Width of the border of the sign, see the {@code border_*} block models. */
+    /** Width of the border of the sign, see {@code tools/generate_sign_models.py}. */
     public static final float BORDER_WIDTH = 1.0f / 16.0f;
     /** Size of one font pixel in blocks at line scale 1.0. */
     public static final float FONT_PIXEL = 1.0f / 32.0f;
@@ -105,7 +105,9 @@ public final class HighwaySignLayout {
         float boxX0,
         float boxY0,
         float boxX1,
-        float boxY1
+        float boxY1,
+        /** The box without the parts outside of the sign corners, see {@link RoundedCorners#clip}. */
+        float[] boxShape
     ) {
         /** @return {@code true} if the line shows anything besides its arrow. */
         public boolean hasContent() {
@@ -329,9 +331,13 @@ public final class HighwaySignLayout {
                 boxVisible = true;
             }
 
+            final float[] boxShape = data.hasRoundedCorners()
+                ? RoundedCorners.clip(w, h, RoundedCorners.RADIUS, border, boxX0, boxY0, boxX1, boxY1)
+                : RoundedCorners.box(boxX0, boxY0, boxX1, boxY1);
+
             result.add(new LineLayout(texts, symbolRuns, textY, textScale, arrow, arrowX, arrowY, arrowSize,
                 line.getTextColor(data.getTextColor()), line.getArrowColor(data.getTextColor()),
-                boxVisible ? line.getHighlightColor() : HighwaySignLine.NO_COLOR, boxX0, boxY0, boxX1, boxY1));
+                boxVisible ? line.getHighlightColor() : HighwaySignLine.NO_COLOR, boxX0, boxY0, boxX1, boxY1, boxShape));
         }
         return new HighwaySignLayout(w, h, result, laneResult);
     }

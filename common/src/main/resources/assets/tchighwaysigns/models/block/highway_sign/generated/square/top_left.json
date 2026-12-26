@@ -1,0 +1,8 @@
+{
+    "parent": "tchighwaysigns:block/highway_sign/base",
+    "elements": [
+        {"from": [0, 0, 14.5], "to": [16, 16, 16], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#face", "tintindex": 0}, "south": {"uv": [0, 0, 16, 16], "texture": "#back"}, "east": {"uv": [0, 0, 1.5, 16], "texture": "#back", "cullface": "east"}, "west": {"uv": [0, 0, 1.5, 16], "texture": "#back", "cullface": "west"}, "up": {"uv": [0, 0, 16, 1.5], "texture": "#back", "cullface": "up"}, "down": {"uv": [0, 0, 16, 1.5], "texture": "#back", "cullface": "down"}}},
+        {"from": [0, 15, 14.25], "to": [16, 16, 14.5], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "east": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "west": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "up": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "down": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}}},
+        {"from": [15, 0, 14.25], "to": [16, 16, 14.5], "faces": {"north": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "east": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "west": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "up": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}, "down": {"uv": [0, 0, 1, 1], "texture": "#face", "tintindex": 1}}}
+    ]
+}

@@ -1,6 +1,9 @@
 package dev.remake1.tchighwaysigns.client.screen;
 
+import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import dev.remake1.tchighwaysigns.client.HighwaySymbolRenderer;
 import dev.remake1.tchighwaysigns.client.HighwaySymbols;
@@ -12,8 +15,10 @@ import dev.remake1.tchighwaysigns.data.HighwaySignLayout.ArrowLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.LineLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.SymbolRun;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.TextRun;
+import dev.remake1.tchighwaysigns.data.RoundedCorners;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 
 /** Draws highway signs on screens, using the same layout as the in-world renderer. */
 final class HighwaySignPreview {
@@ -29,9 +34,17 @@ final class HighwaySignPreview {
         final int h = Math.round(data.getHeight() * pixelsPerBlock);
         final int textColor = data.getTextColor();
 
-        graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
         final int b = data.hasBorder() ? Math.max(1, Math.round(pixelsPerBlock * HighwaySignLayout.BORDER_WIDTH)) : 0;
-        if (data.hasBorder()) {
+        final float radius = RoundedCorners.RADIUS * pixelsPerBlock;
+        if (data.hasRoundedCorners()) {
+            if (data.hasBorder()) {
+                fillShape(graphics, x, y, RoundedCorners.clip(w, h, radius, 0, 0, 0, w, h), textColor);
+            }
+            fillShape(graphics, x, y, RoundedCorners.clip(w, h, radius, b, b, b, w - b, h - b), data.getBackgroundColor());
+        } else {
+            graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
+        }
+        if (data.hasBorder() && !data.hasRoundedCorners()) {
             graphics.fill(x, y, x + w, y + b, textColor);
             graphics.fill(x, y + h - b, x + w, y + h, textColor);
             graphics.fill(x, y, x + b, y + h, textColor);
@@ -45,11 +58,14 @@ final class HighwaySignPreview {
                 // Rounding must not leave a gap between the border and a band at the bottom of the sign.
                 final float innerBottom = data.getHeight() - (data.hasBorder() ? HighwaySignLayout.BORDER_WIDTH : 0);
                 final int boxBottom = line.boxY1() > innerBottom - 0.001f ? y + h - b : Math.round(y + line.boxY1() * pixelsPerBlock);
-                graphics.fill(
-                    Math.round(x + line.boxX0() * pixelsPerBlock), Math.round(y + line.boxY0() * pixelsPerBlock),
-                    Math.round(x + line.boxX1() * pixelsPerBlock), boxBottom,
-                    line.highlightColor()
-                );
+                final int boxLeft = Math.round(x + line.boxX0() * pixelsPerBlock);
+                final int boxTop = Math.round(y + line.boxY0() * pixelsPerBlock);
+                final int boxRight = Math.round(x + line.boxX1() * pixelsPerBlock);
+                if (data.hasRoundedCorners()) {
+                    fillShape(graphics, x, y, RoundedCorners.clip(w, h, radius, b, boxLeft - x, boxTop - y, boxRight - x, boxBottom - y), line.highlightColor());
+                } else {
+                    graphics.fill(boxLeft, boxTop, boxRight, boxBottom, line.highlightColor());
+                }
             }
 
             for (TextRun text : line.texts()) {
@@ -77,6 +93,14 @@ final class HighwaySignPreview {
         for (ArrowLayout lane : layout.getLaneArrows()) {
             drawArrow(graphics, x, y, pixelsPerBlock, lane.arrow(), lane.x(), lane.y(), lane.size(), textColor);
         }
+    }
+
+    /** @param points A convex polygon relative to {@code x}/{@code y}, see {@link RoundedCorners#clip}. */
+    private static void fillShape(GuiGraphics graphics, int x, int y, float[] points, int color) {
+        final Matrix4f pose = graphics.pose().last().pose();
+        final VertexConsumer consumer = graphics.bufferSource().getBuffer(RenderType.gui());
+        RoundedCorners.forEachQuadPoint(points, (px, py) -> consumer.vertex(pose, x + px, y + py, 0).color(color).endVertex());
+        graphics.flush();
     }
 
     /**

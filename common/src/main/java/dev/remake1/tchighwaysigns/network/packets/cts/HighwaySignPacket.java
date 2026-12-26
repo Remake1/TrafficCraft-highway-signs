@@ -82,8 +82,9 @@ public class HighwaySignPacket {
         if (!mayEdit(sender, level, pos, state.getValue(HighwaySignBlock.FACING), current, data)) {
             return ResizeResult.NOT_ALLOWED;
         }
-        if (current.getWidth() != data.getWidth() || current.getHeight() != data.getHeight() || current.hasBorder() != data.hasBorder()) {
-            ResizeResult result = block.applyLayout(level, pos, data.getWidth(), data.getHeight(), data.hasBorder());
+        if (current.getWidth() != data.getWidth() || current.getHeight() != data.getHeight()
+            || current.hasBorder() != data.hasBorder() || current.hasRoundedCorners() != data.hasRoundedCorners()) {
+            ResizeResult result = block.applyLayout(level, pos, data.getWidth(), data.getHeight(), data.hasBorder(), data.hasRoundedCorners());
             if (result != ResizeResult.OK) {
                 return result;
             }

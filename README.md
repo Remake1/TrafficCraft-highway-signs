@@ -19,7 +19,7 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
     - on a horizontal post (gantry), only the two sides across it.
 3. Right-click the sign with a **wrench** to open the editor:
     - **Text lines**: 3 lines per block of height, 128 characters per line. Click a line to select it. The toolbar above the lines changes its text size, position, [colors](#line-colors) and arrow, inserts [symbols](#symbols), and moves or removes it.
-    - **Sign settings**: size from 1×1 to 8×4 blocks (width × height), [font](#fonts), border, sign colors and lane arrows.
+    - **Sign settings**: size from 1×1 to 8×4 blocks (width × height), [font](#fonts), border, rounded corners, sign colors and lane arrows.
     - Bottom row: [templates](#templates), copy and paste of a whole sign, cancel (✕) and done (✔).
 4. Changes apply when you press **✔**. At least one block of the resized sign must still be on a post.
 
@@ -49,7 +49,7 @@ Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player 
     "lane_scale": 2
 }
 ```
-- Only `width` and `height` are required. `border` is `true` by default. Up to 3 lines per block of height.
+- Only `width` and `height` are required. `border` is `true` and `rounded_corners` is `false` by default. Up to 3 lines per block of height.
 - `font`: `pixel` (default), `roadgeek`, `din_1451`, `russian_road_sign`, `road_ua`, `overpass`.
 - `scale` and `lane_scale`: 0.5 to 2, in steps of 0.25 to match the editor.
 - `align`: `left`, `center`, `right`.
@@ -131,6 +131,8 @@ Run Gradle with **JDK 21**. **JDK 17** must also be installed: Gradle finds it a
 ./gradlew :fabric:runClient   # dev client (also :forge:runClient)
 ./gradlew :fabric:runServer   # dev server (accept the EULA in fabric/run/eula.txt yourself)
 ```
+
+The blockstate file and the models in `models/block/highway_sign/generated` are generated. To change them, edit [`tools/generate_sign_models.py`](./tools/generate_sign_models.py) and run `python3 tools/generate_sign_models.py`.
 
 TrafficCraft comes from the Modrinth maven by version ID. To update it:
 1. Change `trafficcraft_fabric_version` and `trafficcraft_forge_version` in `gradle.properties`. The IDs are listed at `https://api.modrinth.com/v2/project/trafficcraft/version`.

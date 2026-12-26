@@ -1,0 +1,7 @@
+{
+    "textures": {
+        "particle": "trafficcraft:block/sign",
+        "face": "tchighwaysigns:block/highway_sign/face",
+        "back": "trafficcraft:block/sign"
+    }
+}

@@ -26,6 +26,7 @@ public class HighwaySignData {
     private static final String NBT_BACKGROUND = "Background";
     private static final String NBT_TEXT_COLOR = "TextColor";
     private static final String NBT_BORDER = "Border";
+    private static final String NBT_ROUNDED_CORNERS = "RoundedCorners";
     private static final String NBT_FONT = "Font";
     private static final String NBT_LINES = "Lines";
     private static final String NBT_LANE_ARROWS = "LaneArrows";
@@ -36,6 +37,7 @@ public class HighwaySignData {
     private int backgroundColor;
     private int textColor;
     private boolean border;
+    private boolean roundedCorners = false;
     private HighwaySignFont font = HighwaySignFont.PIXEL;
     private final List<HighwaySignLine> lines = new ArrayList<>();
     /** One arrow per lane, shown evenly distributed in a row at the bottom of the sign. */
@@ -57,6 +59,7 @@ public class HighwaySignData {
         data.backgroundColor = backgroundColor;
         data.textColor = textColor;
         data.border = border;
+        data.roundedCorners = roundedCorners;
         data.font = font;
         lines.forEach(x -> data.lines.add(x.copy()));
         data.laneArrows.addAll(laneArrows);
@@ -71,6 +74,7 @@ public class HighwaySignData {
         this.backgroundColor = other.backgroundColor;
         this.textColor = other.textColor;
         this.border = other.border;
+        this.roundedCorners = other.roundedCorners;
         this.font = other.font;
         this.lines.clear();
         other.lines.forEach(x -> this.lines.add(x.copy()));
@@ -123,6 +127,14 @@ public class HighwaySignData {
 
     public void setBorder(boolean border) {
         this.border = border;
+    }
+
+    public boolean hasRoundedCorners() {
+        return roundedCorners;
+    }
+
+    public void setRoundedCorners(boolean roundedCorners) {
+        this.roundedCorners = roundedCorners;
     }
 
     /** @return The font of all lines and route shields. */
@@ -187,6 +199,7 @@ public class HighwaySignData {
         nbt.putInt(NBT_BACKGROUND, backgroundColor);
         nbt.putInt(NBT_TEXT_COLOR, textColor);
         nbt.putBoolean(NBT_BORDER, border);
+        if (roundedCorners) nbt.putBoolean(NBT_ROUNDED_CORNERS, true);
         if (font != HighwaySignFont.PIXEL) nbt.putByte(NBT_FONT, (byte)font.getId());
         ListTag list = new ListTag();
         lines.forEach(x -> list.add(x.toNbt()));
@@ -209,6 +222,7 @@ public class HighwaySignData {
         if (nbt.contains(NBT_BACKGROUND)) data.backgroundColor = nbt.getInt(NBT_BACKGROUND);
         if (nbt.contains(NBT_TEXT_COLOR)) data.textColor = nbt.getInt(NBT_TEXT_COLOR);
         if (nbt.contains(NBT_BORDER)) data.border = nbt.getBoolean(NBT_BORDER);
+        data.roundedCorners = nbt.getBoolean(NBT_ROUNDED_CORNERS);
         data.font = HighwaySignFont.getById(nbt.getByte(NBT_FONT));
         ListTag list = nbt.getList(NBT_LINES, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {

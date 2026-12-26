@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -70,6 +72,8 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
     public static final BooleanProperty EDGE_RIGHT = BooleanProperty.create("edge_right");
     public static final BooleanProperty MOUNTED = BooleanProperty.create("mounted");
 
+    public static final EnumProperty<Corners> CORNERS = EnumProperty.create("corners", Corners.class);
+
     /** Thickness of the panel in pixels. */
     public static final double PANEL_THICKNESS = 1.5D;
 
@@ -77,6 +81,31 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
     private static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, PANEL_THICKNESS);
     private static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, PANEL_THICKNESS, 16, 16);
     private static final VoxelShape SHAPE_WEST = Block.box(16 - PANEL_THICKNESS, 0, 0, 16, 16, 16);
+
+    /** How the panel is drawn at the edges set by the {@code EDGE_*} properties. */
+    public enum Corners implements StringRepresentable {
+        /** The edges have a border. Signs without border have no edges. */
+        SQUARE("square"),
+        /** The edges have a border and are rounded where they meet. */
+        ROUNDED("rounded"),
+        /** The edges have no border, but are rounded where they meet. */
+        ROUNDED_BORDERLESS("rounded_borderless");
+
+        private final String name;
+
+        private Corners(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+
+        private static Corners of(boolean border, boolean rounded) {
+            return !rounded ? SQUARE : border ? ROUNDED : ROUNDED_BORDERLESS;
+        }
+    }
 
     public enum ResizeResult {
         OK,
@@ -109,6 +138,7 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
             .setValue(EDGE_BOTTOM, true)
             .setValue(EDGE_LEFT, true)
             .setValue(EDGE_RIGHT, true)
+            .setValue(CORNERS, Corners.SQUARE)
             .setValue(MOUNTED, false)
         );
     }
@@ -116,7 +146,7 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
     @Override
     protected void createBlockStateDefinition(Builder<Block, BlockState> pBuilder) {
         super.createBlockStateDefinition(pBuilder);
-        pBuilder.add(FACING, WATERLOGGED, PART_X, PART_Y, EDGE_TOP, EDGE_BOTTOM, EDGE_LEFT, EDGE_RIGHT, MOUNTED);
+        pBuilder.add(FACING, WATERLOGGED, PART_X, PART_Y, EDGE_TOP, EDGE_BOTTOM, EDGE_LEFT, EDGE_RIGHT, CORNERS, MOUNTED);
     }
 
     /* GEOMETRY HELPERS */
@@ -323,10 +353,10 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
     /* RESIZE */
 
     /**
-     * Changes the size and border of the sign with the given anchor. Must be called on the server thread.
+     * Changes the size, border and corners of the sign with the given anchor. Must be called on the server thread.
      * The block entity data is not modified by this method.
      */
-    public ResizeResult applyLayout(ServerLevel level, BlockPos anchor, int newWidth, int newHeight, boolean border) {
+    public ResizeResult applyLayout(ServerLevel level, BlockPos anchor, int newWidth, int newHeight, boolean border, boolean roundedCorners) {
         BlockState anchorState = level.getBlockState(anchor);
         if (!anchorState.is(this) || !isAnchor(anchorState) || !(level.getBlockEntity(anchor) instanceof HighwaySignBlockEntity be)) {
             return ResizeResult.INVALID;
@@ -366,6 +396,7 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
             }
 
             // 3. Place new cells and update edges of all cells.
+            boolean edges = border || roundedCorners;
             for (int x = 0; x < newWidth; x++) {
                 for (int y = 0; y < newHeight; y++) {
                     BlockPos cell = cellPos(anchor, facing, x, y);
@@ -376,10 +407,11 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
                         .setValue(WATERLOGGED, water)
                         .setValue(PART_X, x)
                         .setValue(PART_Y, y)
-                        .setValue(EDGE_LEFT, border && x == 0)
-                        .setValue(EDGE_RIGHT, border && x == newWidth - 1)
-                        .setValue(EDGE_BOTTOM, border && y == 0)
-                        .setValue(EDGE_TOP, border && y == newHeight - 1)
+                        .setValue(EDGE_LEFT, edges && x == 0)
+                        .setValue(EDGE_RIGHT, edges && x == newWidth - 1)
+                        .setValue(EDGE_BOTTOM, edges && y == 0)
+                        .setValue(EDGE_TOP, edges && y == newHeight - 1)
+                        .setValue(CORNERS, Corners.of(border, roundedCorners))
                         .setValue(MOUNTED, isMountedAt(level, cell, facing));
                     if (current != newState) {
                         level.setBlock(cell, newState, Block.UPDATE_ALL);

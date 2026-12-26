@@ -270,11 +270,17 @@ public class HighwaySignEditorScreen extends Screen {
             requestRebuild();
         }).tip(Component.translatable(KEY + "font", data.getFont().getValueTranslation())));
         final int borderX = styleX + PANEL_PADDING + fontWidth + 2;
-        addRenderableWidget(new EditorButton(borderX, rowY, right - PANEL_PADDING - borderX, WIDGET_SIZE, Role.SETTING,
+        final int cornersX = right - PANEL_PADDING - WIDGET_SIZE;
+        addRenderableWidget(new EditorButton(borderX, rowY, cornersX - 2 - borderX, WIDGET_SIZE, Role.SETTING,
             Component.translatable(KEY + "border").append(": ").append(CommonComponents.optionStatus(data.hasBorder())), () -> {
                 data.setBorder(!data.hasBorder());
                 requestRebuild();
             }));
+        final Component corners = CommonComponents.optionStatus(Component.translatable(KEY + "rounded_corners"), data.hasRoundedCorners());
+        addRenderableWidget(new EditorButton(cornersX, rowY, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, corners, () -> {
+            data.setRoundedCorners(!data.hasRoundedCorners());
+            requestRebuild();
+        }).icon(EditorIcon.ROUNDED_CORNERS).selected(data.hasRoundedCorners()).tip(corners));
         y += rowPanelHeight + PANEL_GAP;
 
         final int colorsHeight = rowPanelHeight + ROW_STEP;

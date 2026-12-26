@@ -33,7 +33,8 @@ enum EditorIcon {
     ARROW_LEFT_OF_TEXT,
     ARROW_RIGHT_OF_TEXT,
     PLUS,
-    MINUS;
+    MINUS,
+    ROUNDED_CORNERS;
 
     static final int SIZE = 12;
 

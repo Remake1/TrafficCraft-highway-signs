@@ -78,6 +78,7 @@ public final class HighwaySignTemplates extends SimpleJsonResourceReloadListener
         if (json.has("background")) data.setBackgroundColor(getColor(json, "background"));
         if (json.has("text_color")) data.setTextColor(getColor(json, "text_color"));
         data.setBorder(GsonHelper.getAsBoolean(json, "border", true));
+        data.setRoundedCorners(GsonHelper.getAsBoolean(json, "rounded_corners", false));
         if (json.has("font")) data.setFont(getEnum(json, "font", HighwaySignFont.values(), HighwaySignFont::getName));
 
         for (JsonElement element : GsonHelper.getAsJsonArray(json, "lines", new JsonArray())) {

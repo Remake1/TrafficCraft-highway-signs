@@ -19,6 +19,7 @@ import dev.remake1.tchighwaysigns.data.HighwaySignLayout.ArrowLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.LineLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.SymbolRun;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.TextRun;
+import dev.remake1.tchighwaysigns.data.RoundedCorners;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -154,10 +155,7 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
         float u = HighwayArrow.WHITE_U;
         float v = HighwayArrow.WHITE_V;
 
-        vertex(consumer, pose, normal, line.boxX0(), -line.boxY0(), z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, normal, line.boxX0(), -line.boxY1(), z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, normal, line.boxX1(), -line.boxY1(), z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, normal, line.boxX1(), -line.boxY0(), z, u, v, r, g, b, packedLight);
+        RoundedCorners.forEachQuadPoint(line.boxShape(), (x, y) -> vertex(consumer, pose, normal, x, -y, z, u, v, r, g, b, packedLight));
     }
 
     /**
