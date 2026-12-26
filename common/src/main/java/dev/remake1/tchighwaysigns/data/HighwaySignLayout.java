@@ -3,9 +3,11 @@ package dev.remake1.tchighwaysigns.data;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 import dev.remake1.tchighwaysigns.data.HighwaySignLine.ArrowSide;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Pre-computed positions and sizes of all elements of a highway sign. Shared by the in-world renderer and the
@@ -33,10 +35,53 @@ public final class HighwaySignLayout {
     /** Space between the text and the edge of its background box, in font pixels. */
     public static final float HIGHLIGHT_PADDING = 2.0f;
 
+    /** Horizontal space between a symbol and the text or symbol next to it, in font pixels. */
+    public static final float SYMBOL_GAP = 2.0f;
+    /** Vertical space above and below a symbol, in font pixels. */
+    public static final float SYMBOL_PADDING = 0.75f;
+
+    /** A piece of text of a line. {@code x} is its left position. */
+    public static record TextRun(String text, float x) {}
+
+    /**
+     * A symbol of a line. {@code x}/{@code y} are the top left corner.
+     * @param cap Width of the left and right end that are not stretched, or 0 to scale the whole texture.
+     * @param labelScale Size of a font pixel of the label.
+     */
+    public static record SymbolRun(HighwaySymbol symbol, ResourceLocation texture, float x, float y, float width, float height, float cap,
+        String label, float labelX, float labelY, float labelScale) {
+
+        public boolean hasLabel() {
+            return !label.isEmpty();
+        }
+
+        /**
+         * @param x Left position.
+         * @param centerY Vertical center.
+         * @param pixel Size of a font pixel.
+         */
+        public static SymbolRun create(HighwaySymbol symbol, String label, float x, float centerY, float pixel, ToIntFunction<String> textWidth) {
+            final HighwaySymbol.Variant variant = symbol.getVariant(label);
+            final float width = symbol.getWidth(label, textWidth);
+            final float top = centerY - symbol.height() * pixel / 2.0f;
+            float labelX = 0;
+            float labelY = 0;
+            float labelScale = 0;
+            if (symbol.hasLabel() && !label.isEmpty()) {
+                // Labels that are too long for the symbol shrink and stay centered.
+                final int labelWidth = HighwaySymbol.visibleWidth(label, textWidth);
+                final float scale = Math.min(symbol.getLabelScale(), (width - 2 * symbol.label().margin()) / labelWidth);
+                labelScale = scale * pixel;
+                labelX = x + (width - labelWidth * scale) / 2.0f * pixel;
+                labelY = top + (symbol.label().top() + (symbol.label().height() - GLYPH_HEIGHT * scale) / 2.0f) * pixel;
+            }
+            return new SymbolRun(symbol, variant.texture(), x, top, width * pixel, symbol.height() * pixel, variant.cap() * pixel, label, labelX, labelY, labelScale);
+        }
+    }
+
     public static record LineLayout(
-        String text,
-        /** Left position of the text. */
-        float textX,
+        List<TextRun> texts,
+        List<SymbolRun> symbols,
         /** Top position of the glyphs. */
         float textY,
         /** Size of a font pixel in blocks. */
@@ -54,8 +99,9 @@ public final class HighwaySignLayout {
         float boxX1,
         float boxY1
     ) {
-        public boolean hasText() {
-            return !text.isEmpty();
+        /** @return {@code true} if the line shows anything besides its arrow. */
+        public boolean hasContent() {
+            return !texts.isEmpty() || !symbols.isEmpty();
         }
 
         public boolean hasArrow() {
@@ -63,7 +109,7 @@ public final class HighwaySignLayout {
         }
 
         public boolean hasHighlight() {
-            return highlightColor != HighwaySignLine.NO_COLOR && hasText();
+            return highlightColor != HighwaySignLine.NO_COLOR && hasContent();
         }
     }
 
@@ -105,15 +151,16 @@ public final class HighwaySignLayout {
     }
 
     public boolean isEmpty() {
-        return laneArrows.isEmpty() && lines.stream().noneMatch(x -> x.hasText() || x.hasArrow());
+        return laneArrows.isEmpty() && lines.stream().noneMatch(x -> x.hasContent() || x.hasArrow());
     }
 
     /**
      * @param data The sign content.
      * @param textWidth Returns the width of a text in font pixels.
      * @param fontLineHeight The height of a font line in font pixels (usually 9).
+     * @param symbols Returns the symbol with the given id or {@code null} if it does not exist.
      */
-    public static HighwaySignLayout compute(HighwaySignData data, ToIntFunction<String> textWidth, int fontLineHeight) {
+    public static HighwaySignLayout compute(HighwaySignData data, ToIntFunction<String> textWidth, int fontLineHeight, Function<ResourceLocation, HighwaySymbol> symbols) {
         final float w = data.getWidth();
         final float h = data.getHeight();
         final List<HighwaySignLine> source = data.getLines();
@@ -147,17 +194,25 @@ public final class HighwaySignLayout {
         final float availableHeight = signHeight - laneRowHeight;
 
         // Vertical layout: lines keep their relative sizes, all of them shrink if they don't fit.
+        // Symbols can be higher than the text and make their line higher.
+        final List<List<HighwaySignText.Part>> parsedLines = new ArrayList<>(source.size());
+        final float[] slotPixels = new float[source.size()];
         float totalHeight = 0;
-        for (HighwaySignLine line : source) {
-            totalHeight += fontLineHeight * FONT_PIXEL * line.getScale() * LINE_SPACING;
+        for (int i = 0; i < source.size(); i++) {
+            final List<HighwaySignText.Part> parts = HighwaySignText.parse(source.get(i).getText(), symbols);
+            parsedLines.add(parts);
+            slotPixels[i] = Math.max(fontLineHeight * LINE_SPACING, maxSymbolHeight(parts) + 2 * SYMBOL_PADDING);
+            totalHeight += slotPixels[i] * FONT_PIXEL * source.get(i).getScale();
         }
         final float fit = totalHeight > availableHeight ? availableHeight / totalHeight : 1.0f;
         float y = PADDING + (availableHeight - totalHeight * fit) / 2.0f;
 
         List<LineLayout> result = new ArrayList<>(source.size());
-        for (HighwaySignLine line : source) {
+        for (int i = 0; i < source.size(); i++) {
+            final HighwaySignLine line = source.get(i);
+            final List<HighwaySignText.Part> parts = parsedLines.get(i);
             final float pixel = FONT_PIXEL * line.getScale() * fit;
-            final float slotHeight = fontLineHeight * pixel * LINE_SPACING;
+            final float slotHeight = slotPixels[i] * pixel;
 
             float areaLeft = PADDING;
             float areaRight = w - PADDING;
@@ -180,10 +235,9 @@ public final class HighwaySignLayout {
             final boolean arrowNextToText = arrow.isVisible() && side.isNextToText();
 
             // Horizontal fit: long lines are scaled down to fit into the available area.
-            final String text = line.getText();
             final float areaWidth = Math.max(0, areaRight - areaLeft);
             final float textAreaWidth = Math.max(0, areaWidth - (arrowNextToText ? arrowSpace : 0));
-            final int rawWidth = text.isEmpty() ? 0 : textWidth.applyAsInt(text);
+            final float rawWidth = contentWidth(parts, textWidth);
             float textScale = pixel;
             if (rawWidth * textScale > textAreaWidth && rawWidth > 0) {
                 textScale = textAreaWidth / rawWidth;
@@ -206,19 +260,64 @@ public final class HighwaySignLayout {
                     arrowX = groupX + groupWidth - arrowSize;
                 }
             }
-            final float textY = y + (slotHeight - GLYPH_HEIGHT * textScale) / 2.0f;
+            final float centerY = y + slotHeight / 2.0f;
+            final float textY = centerY - GLYPH_HEIGHT * textScale / 2.0f;
 
-            // Box around the text only. The font advance already contains 1 pixel of space after the last glyph.
+            final List<TextRun> texts = new ArrayList<>();
+            final List<SymbolRun> symbolRuns = new ArrayList<>();
+            float x = 0;
+            for (int p = 0; p < parts.size(); p++) {
+                final HighwaySignText.Part part = parts.get(p);
+                x += gapBefore(parts, p);
+                if (part.isSymbol()) {
+                    symbolRuns.add(SymbolRun.create(part.symbol(), part.text(), textX + x * textScale, centerY, textScale, textWidth));
+                } else {
+                    texts.add(new TextRun(part.text(), textX + x * textScale));
+                }
+                x += partWidth(part, textWidth);
+            }
+
+            // Box around the text and symbols. The font advance already contains 1 pixel of space after the last glyph.
             final float pad = HIGHLIGHT_PADDING * textScale;
+            final boolean endsWithText = parts.isEmpty() || !parts.get(parts.size() - 1).isSymbol();
             final float boxX0 = textX - pad;
-            final float boxX1 = textX + scaledWidth + pad - textScale;
-            final float boxY0 = textY - pad;
-            final float boxY1 = textY + GLYPH_HEIGHT * textScale + pad;
+            final float boxX1 = textX + scaledWidth + pad - (endsWithText ? textScale : 0);
+            final float boxHalfHeight = Math.max(GLYPH_HEIGHT / 2.0f + HIGHLIGHT_PADDING, maxSymbolHeight(parts) / 2.0f + SYMBOL_PADDING) * textScale;
+            final float boxY0 = centerY - boxHalfHeight;
+            final float boxY1 = centerY + boxHalfHeight;
 
-            result.add(new LineLayout(text, textX, textY, textScale, arrow, arrowX, arrowY, arrowSize,
+            result.add(new LineLayout(texts, symbolRuns, textY, textScale, arrow, arrowX, arrowY, arrowSize,
                 line.getTextColor(data.getTextColor()), line.getHighlightColor(), boxX0, boxY0, boxX1, boxY1));
             y += slotHeight;
         }
         return new HighwaySignLayout(w, h, result, laneResult);
+    }
+
+    /** @return The height of the highest symbol in font pixels, or 0 if there are no symbols. */
+    private static float maxSymbolHeight(List<HighwaySignText.Part> parts) {
+        float height = 0;
+        for (HighwaySignText.Part part : parts) {
+            if (part.isSymbol()) {
+                height = Math.max(height, part.symbol().height());
+            }
+        }
+        return height;
+    }
+
+    private static float partWidth(HighwaySignText.Part part, ToIntFunction<String> textWidth) {
+        return part.isSymbol() ? part.symbol().getWidth(part.text(), textWidth) : textWidth.applyAsInt(part.text());
+    }
+
+    /** Two parts next to each other always contain at least one symbol, because text is never split otherwise. */
+    private static float gapBefore(List<HighwaySignText.Part> parts, int index) {
+        return index > 0 ? SYMBOL_GAP : 0;
+    }
+
+    private static float contentWidth(List<HighwaySignText.Part> parts, ToIntFunction<String> textWidth) {
+        float width = 0;
+        for (int i = 0; i < parts.size(); i++) {
+            width += gapBefore(parts, i) + partWidth(parts.get(i), textWidth);
+        }
+        return width;
     }
 }

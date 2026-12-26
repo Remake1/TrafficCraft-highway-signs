@@ -4,18 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock.ResizeResult;
 import dev.remake1.tchighwaysigns.block.entity.HighwaySignBlockEntity;
 import dev.remake1.tchighwaysigns.client.HighwaySignClipboard;
-import dev.remake1.tchighwaysigns.client.ber.HighwaySignBlockEntityRenderer;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignColorPresets;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout.ArrowLayout;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout.LineLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine.ArrowSide;
 import dev.remake1.tchighwaysigns.data.TextAlignment;
@@ -234,12 +228,16 @@ public class HighwaySignEditorScreen extends Screen {
         final HighwaySignLine line = data.getLines().get(index);
         int x = left;
 
-        EditBox text = new EditBox(font, x + 1, y + 1, 88, WIDGET_HEIGHT - 2, Component.translatable(KEY + "line.text"));
+        EditBox text = new EditBox(font, x + 1, y + 1, 66, WIDGET_HEIGHT - 2, Component.translatable(KEY + "line.text"));
         text.setMaxLength(HighwaySignLine.MAX_TEXT_LENGTH);
         text.setValue(line.getText());
         text.setResponder(line::setText);
         addRenderableWidget(text);
-        x += 92;
+        x += 70;
+
+        addRenderableWidget(Button.builder(Component.literal("\u2606"), b -> openSymbolPicker(line))
+            .bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.symbols"))).build());
+        x += 22;
 
         addRenderableWidget(Button.builder(Component.literal(alignmentSymbol(line.getAlignment())), b -> {
             line.setAlignment(line.getAlignment().next());
@@ -314,6 +312,13 @@ public class HighwaySignEditorScreen extends Screen {
     private void openColorPicker(int initialColor, IntConsumer setter) {
         if (minecraft != null) {
             minecraft.setScreen(new ColorPickerScreen(this, initialColor, setter));
+        }
+    }
+
+    /** Opens the symbol picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
+    private void openSymbolPicker(HighwaySignLine line) {
+        if (minecraft != null) {
+            minecraft.setScreen(new SymbolPickerScreen(this, data, line));
         }
     }
 
@@ -468,74 +473,10 @@ public class HighwaySignEditorScreen extends Screen {
         }
     }
 
-    /** Draws the sign using the same layout as the in-world renderer. */
     private void renderPreview(GuiGraphics graphics) {
         final float pixelsPerBlock = Math.min(48.0f, Math.min((float)CONTENT_WIDTH / data.getWidth(), (float)PREVIEW_HEIGHT / data.getHeight()));
         final int w = Math.round(data.getWidth() * pixelsPerBlock);
         final int h = Math.round(data.getHeight() * pixelsPerBlock);
-        final int x = (width - w) / 2;
-        final int y = PREVIEW_TOP + (PREVIEW_HEIGHT - h) / 2;
-        final int textColor = data.getTextColor();
-
-        graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
-        if (data.hasBorder()) {
-            int b = Math.max(1, Math.round(pixelsPerBlock / 16.0f));
-            graphics.fill(x, y, x + w, y + b, textColor);
-            graphics.fill(x, y + h - b, x + w, y + h, textColor);
-            graphics.fill(x, y, x + b, y + h, textColor);
-            graphics.fill(x + w - b, y, x + w, y + h, textColor);
-        }
-
-        HighwaySignLayout layout = HighwaySignLayout.compute(data, font::width, font.lineHeight);
-        for (LineLayout line : layout.getLines()) {
-            final int lineColor = line.color();
-            if (line.hasHighlight()) {
-                graphics.fill(
-                    Math.round(x + line.boxX0() * pixelsPerBlock), Math.round(y + line.boxY0() * pixelsPerBlock),
-                    Math.round(x + line.boxX1() * pixelsPerBlock), Math.round(y + line.boxY1() * pixelsPerBlock),
-                    line.highlightColor()
-                );
-            }
-
-            if (line.hasText()) {
-                graphics.pose().pushPose();
-                graphics.pose().translate(x + line.textX() * pixelsPerBlock, y + line.textY() * pixelsPerBlock, 0);
-                float s = line.textScale() * pixelsPerBlock;
-                graphics.pose().scale(s, s, 1);
-                graphics.drawString(font, line.text(), 0, 0, lineColor, false);
-                graphics.pose().popPose();
-            }
-
-            if (line.hasArrow()) {
-                drawArrow(graphics, x, y, pixelsPerBlock, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), textColor);
-            }
-        }
-
-        for (ArrowLayout lane : layout.getLaneArrows()) {
-            drawArrow(graphics, x, y, pixelsPerBlock, lane.arrow(), lane.x(), lane.y(), lane.size(), textColor);
-        }
-    }
-
-    /**
-     * Draws an arrow of the preview.
-     * @param x Left edge of the preview on screen.
-     * @param y Top edge of the preview on screen.
-     * @param ax Left edge of the arrow in layout (block) coordinates.
-     * @param ay Top edge of the arrow in layout (block) coordinates.
-     */
-    private static void drawArrow(GuiGraphics graphics, int x, int y, float pixelsPerBlock, HighwayArrow arrow, float ax, float ay, float size, int color) {
-        final int cell = 32;
-        final int atlasWidth = cell * HighwayArrow.ATLAS_COLUMNS;
-        final int atlasHeight = cell * HighwayArrow.ATLAS_ROWS;
-        graphics.pose().pushPose();
-        graphics.pose().translate(x + ax * pixelsPerBlock, y + ay * pixelsPerBlock, 0);
-        float s = size * pixelsPerBlock / cell;
-        graphics.pose().scale(s, s, 1);
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(((color >> 16) & 0xFF) / 255.0f, ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f, 1.0f);
-        graphics.blit(HighwaySignBlockEntityRenderer.ARROWS_TEXTURE, 0, 0, cell, cell, arrow.getU0() * atlasWidth, arrow.getV0() * atlasHeight, cell, cell, atlasWidth, atlasHeight);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RenderSystem.disableBlend();
-        graphics.pose().popPose();
+        HighwaySignPreview.draw(graphics, font, data, (width - w) / 2, PREVIEW_TOP + (PREVIEW_HEIGHT - h) / 2, pixelsPerBlock);
     }
 }

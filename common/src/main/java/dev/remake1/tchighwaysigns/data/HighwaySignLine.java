@@ -4,11 +4,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
 /**
- * A single line of a highway sign: text plus an optional direction arrow.
+ * A single line of a highway sign: text (which can contain symbols, see {@link HighwaySignText}) plus an optional direction arrow.
  */
 public class HighwaySignLine {
 
-    public static final int MAX_TEXT_LENGTH = 48;
+    /** Includes the text of symbols, see {@link HighwaySignText}. */
+    public static final int MAX_TEXT_LENGTH = 128;
     public static final float MIN_SCALE = 0.5f;
     public static final float MAX_SCALE = 2.0f;
     public static final float SCALE_STEP = 0.25f;

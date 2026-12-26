@@ -1,0 +1,17 @@
+{
+    "category": "germany",
+    "height": 13,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 2,
+        "top": 3,
+        "height": 7,
+        "example": "7"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/de_autobahn",
+            "width": 22
+        }
+    ]
+}

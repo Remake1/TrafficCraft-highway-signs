@@ -4,6 +4,7 @@ import dev.remake1.tchighwaysigns.block.HighwaySignBlock;
 import dev.remake1.tchighwaysigns.block.entity.HighwaySignBlockEntity;
 import dev.remake1.tchighwaysigns.client.screen.ColorPickerScreen;
 import dev.remake1.tchighwaysigns.client.screen.HighwaySignEditorScreen;
+import dev.remake1.tchighwaysigns.client.screen.SymbolPickerScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -21,8 +22,10 @@ public class ClientWrapper {
     public static void handleHighwaySignResult(BlockPos anchor, HighwaySignBlock.ResizeResult result) {
         Minecraft.getInstance().execute(() -> {
             Screen current = Minecraft.getInstance().screen;
-            // The editor may be waiting behind an open color picker.
+            // The editor may be waiting behind an open color or symbol picker.
             if (current instanceof ColorPickerScreen picker) {
+                current = picker.getParent();
+            } else if (current instanceof SymbolPickerScreen picker) {
                 current = picker.getParent();
             }
             if (current instanceof HighwaySignEditorScreen screen && screen.getAnchor().equals(anchor)) {

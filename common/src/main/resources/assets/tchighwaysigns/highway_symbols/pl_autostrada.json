@@ -1,0 +1,19 @@
+{
+    "category": "poland",
+    "height": 11,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "prefix": "A",
+        "example": "A1"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/pl_red",
+            "width": 20,
+            "cap": 2
+        }
+    ]
+}

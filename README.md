@@ -19,12 +19,46 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
     - on a horizontal post (gantry), only the two sides across it.
 3. Right-click the sign with a **wrench** to open the editor. In the editor you can set:
     - size, from 1×1 to 8×4 blocks (width × height);
-    - colors and lines: 3 lines per block of height, 48 characters per line;
+    - colors and lines: 3 lines per block of height, 128 characters per line;
+    - route shields and pictograms inside the text (☆ button), see [below](#symbols);
     - per-line arrows, alignment, text size and colors;
     - copy/paste of a whole sign.
 4. Changes apply when you press **Done**. At least one block of the resized sign must still be on a post.
 
 Breaking any block of a sign removes the whole sign.
+
+## Symbols
+Press **☆** next to a line to insert symbols. Enter a number first to use it for the inserted route shield.
+
+Symbols are part of the line text, so they can also be typed: `{us_interstate|95} North {airport}`. Text that is not a known symbol is shown as it is.
+
+| Country | Symbols |
+|---|---|
+| USA | `us_interstate`, `us_route` |
+| Netherlands | `nl_autosnelweg`, `nl_autoweg` |
+| Poland | `pl_autostrada`, `pl_wojewodzka` |
+| Germany | `de_autobahn`, `de_bundesstrasse`, `de_landesstrasse` |
+| Spain | `es_autovia`, `es_nacional`, `es_comarcal` |
+| Pictograms | `airport`, `airport_white`, `bus_station`, `train_station`, `hospital`, `parking` |
+
+### Adding symbols with a resource pack
+Create `assets/<namespace>/highway_symbols/<name>.json`. The symbol is then available as `{<namespace>:<name>|label}`. Every player needs the resource pack, others see the text of the symbol.
+```json
+{
+    "category": "france",
+    "height": 11,
+    "label": { "color": "#FFFFFF", "margin": 3, "top": 2, "height": 7, "prefix": "A", "example": "A6" },
+    "variants": [
+        { "texture": "<namespace>:block/fr_autoroute", "width": 17, "cap": 2 }
+    ]
+}
+```
+- All sizes are in font pixels. Capital letters are 7 pixels high.
+- `label`: leave it out for symbols without a number. `margin` is the space left and right of the number, `prefix` is added by the editor if only a number is entered.
+- `variants`: use `max_label` for different textures depending on the label length, see `us_interstate.json`. With `cap`, the symbol grows with its label and only the part between the two ends is stretched.
+- `tint`: `true` colors a white texture in the text color of the line.
+- Textures must be in `textures/block/`. Their width and height should be multiples of 16, otherwise all block textures lose mipmap levels.
+- Names: `highway_symbol.<namespace>.<name>` and `highway_symbol_category.<category>` in a language file.
 
 ## Development
 

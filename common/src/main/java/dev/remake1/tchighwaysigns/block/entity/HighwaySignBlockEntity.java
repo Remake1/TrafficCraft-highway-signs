@@ -1,16 +1,19 @@
 package dev.remake1.tchighwaysigns.block.entity;
 
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock;
 import dev.remake1.tchighwaysigns.client.ClientWrapper;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout;
+import dev.remake1.tchighwaysigns.data.HighwaySymbol;
 import dev.remake1.tchighwaysigns.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +30,8 @@ public class HighwaySignBlockEntity extends BlockEntity {
 
     /** Client-side render cache. Reset whenever the data changes. */
     private HighwaySignLayout layout;
+    /** The version of the symbols that were used to compute {@link #layout}. */
+    private int layoutSymbolsVersion;
 
     public HighwaySignBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HIGHWAY_SIGN_BLOCK_ENTITY.get(), pos, state);
@@ -43,10 +48,14 @@ public class HighwaySignBlockEntity extends BlockEntity {
         notifyUpdate();
     }
 
-    /** @return The cached layout of the sign content. Recomputed only after the data has changed. */
-    public HighwaySignLayout getLayout(ToIntFunction<String> textWidth, int lineHeight) {
-        if (layout == null) {
-            layout = HighwaySignLayout.compute(data, textWidth, lineHeight);
+    /**
+     * @param symbolsVersion Must change whenever {@code symbols} returns different symbols.
+     * @return The cached layout of the sign content. Recomputed only after the data or the symbols have changed.
+     */
+    public HighwaySignLayout getLayout(ToIntFunction<String> textWidth, int lineHeight, Function<ResourceLocation, HighwaySymbol> symbols, int symbolsVersion) {
+        if (layout == null || layoutSymbolsVersion != symbolsVersion) {
+            layout = HighwaySignLayout.compute(data, textWidth, lineHeight, symbols);
+            layoutSymbolsVersion = symbolsVersion;
         }
         return layout;
     }

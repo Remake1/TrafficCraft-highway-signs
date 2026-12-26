@@ -1,0 +1,19 @@
+{
+    "category": "netherlands",
+    "height": 11,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "prefix": "A",
+        "example": "A2"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/nl_autosnelweg",
+            "width": 17,
+            "cap": 2
+        }
+    ]
+}

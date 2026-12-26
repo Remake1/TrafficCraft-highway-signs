@@ -1,0 +1,19 @@
+{
+    "category": "spain",
+    "height": 11,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "prefix": "A-",
+        "example": "A-2"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/es_blue",
+            "width": 17,
+            "cap": 2
+        }
+    ]
+}

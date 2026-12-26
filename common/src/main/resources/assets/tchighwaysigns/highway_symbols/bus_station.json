@@ -1,0 +1,10 @@
+{
+    "category": "pictograms",
+    "height": 12,
+    "variants": [
+        {
+            "texture": "trafficcraft:block/sign/square/square21",
+            "width": 12
+        }
+    ]
+}
