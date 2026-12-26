@@ -85,7 +85,7 @@ final class HighwaySignPreview {
      * @param ax Left edge of the arrow in layout (block) coordinates.
      * @param ay Top edge of the arrow in layout (block) coordinates.
      */
-    private static void drawArrow(GuiGraphics graphics, int x, int y, float pixelsPerBlock, HighwayArrow arrow, float ax, float ay, float size, int color) {
+    static void drawArrow(GuiGraphics graphics, int x, int y, float pixelsPerBlock, HighwayArrow arrow, float ax, float ay, float size, int color) {
         final int cell = 32;
         final int atlasWidth = cell * HighwayArrow.ATLAS_COLUMNS;
         final int atlasHeight = cell * HighwayArrow.ATLAS_ROWS;

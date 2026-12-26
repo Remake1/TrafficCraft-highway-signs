@@ -17,21 +17,16 @@ This addon adds customizable highway signs to TrafficCraft mod. Add custom text 
 2. Place it on the side of a TrafficCraft sign post. The sign must have a post directly behind it:
     - on a vertical post, any side works;
     - on a horizontal post (gantry), only the two sides across it.
-3. Right-click the sign with a **wrench** to open the editor. In the editor you can set:
-    - size, from 1×1 to 8×4 blocks (width × height);
-    - font of the sign (**Aa** button), see [below](#fonts);
-    - colors and lines: 3 lines per block of height, 128 characters per line;
-    - route shields and pictograms inside the text (☆ button), see [below](#symbols);
-    - per-line arrows, alignment, text size and colors, see [below](#line-colors);
-    - lines that stick to the bottom of the sign, see [below](#line-position);
-    - a predefined sign to start with (**Templates** button), see [below](#templates);
-    - copy/paste of a whole sign.
-4. Changes apply when you press **Done**. At least one block of the resized sign must still be on a post.
+3. Right-click the sign with a **wrench** to open the editor:
+    - **Text lines**: 3 lines per block of height, 128 characters per line. Click a line to select it. The toolbar above the lines changes its text size, position, [colors](#line-colors) and arrow, inserts [symbols](#symbols), and moves or removes it.
+    - **Sign settings**: size from 1×1 to 8×4 blocks (width × height), [font](#fonts), border, sign colors and lane arrows.
+    - Bottom row: [templates](#templates), copy and paste of a whole sign, cancel (✕) and done (✔).
+4. Changes apply when you press **✔**. At least one block of the resized sign must still be on a post.
 
 Breaking any block of a sign removes the whole sign.
 
 ## Templates
-Press **Templates** in the editor and click a sign to load it. It replaces everything in the editor, including the size, and can then be edited like any other sign. Nothing changes in the world until you press **Done**.
+Press **Templates** in the editor and click a sign to load it. It replaces everything in the editor, including the size, and can then be edited like any other sign. Nothing changes in the world until you press **✔**.
 
 There are templates for the USA, Germany, the Netherlands, Poland and Spain, for example exits, overhead signs, distances and junctions.
 
@@ -67,7 +62,7 @@ Create `assets/<namespace>/highway_sign_templates/<name>.json`. Only the player 
 Templates with errors are skipped, the reason is in the game log.
 
 ## Fonts
-Press **Aa** to change the font of the sign, shift-click to go back. Route shields use the same font.
+Press **Aa** in the sign settings to change the font of the sign, shift-click to go back. Route shields use the same font.
 
 | Font | Used in | License |
 |---|---|---|
@@ -82,19 +77,19 @@ The built-in templates use the font of their country. Dutch signs and Spanish mo
 Letters that a font does not have are shown in Overpass, or in the Minecraft font if Overpass does not have them either. The licenses and the changes made to the fonts are in [`font/licenses`](./common/src/main/resources/assets/tchighwaysigns/font/licenses/readme.txt).
 
 ## Line colors
-Each line has two color buttons. Click to pick a color, shift-click to remove it.
-- **A**: text color. The picker also sets whether the arrow has the color of the line or of the sign.
-- **▢**: background color. The picker also sets what it covers: the text only, the text and arrow, or the full width of the sign. Full-width bands stay inside the border, and also work on lines without text.
+The toolbar of the selected line has two color buttons. Click to pick a color, shift-click to remove it.
+- **A** with a bar below: text color. The picker also sets whether the arrow has the color of the line or of the sign.
+- **A** in a box: background color. The picker also sets what it covers: the text only, the text and arrow, or the full width of the sign. Full-width bands stay inside the border, and also work on lines without text.
 
 For a black-on-yellow "EXIT ONLY ↘", set the text color to black, the background to yellow and the background area to *Text and arrow* or *Full width*.
 
 ## Line position
-Lines are centered vertically as a group. Press **↕** next to a line to stick it to the bottom of the sign (**⤓**), below all other lines and the lane arrows. The other lines are centered in the remaining space.
+Lines are centered vertically as a group. Press the button with the arrow pointing down to a bar (next to the alignment) to stick the selected line to the bottom of the sign, below all other lines and the lane arrows. The other lines are centered in the remaining space.
 
 A line with a full-width background touches the border of the sign. All other lines keep the normal margin.
 
 ## Symbols
-Press **☆** next to a line to insert symbols. Enter a number first to use it for the inserted route shield.
+Press **Symbols** to insert symbols into the selected line. Enter a number first to use it for the inserted route shield.
 
 Symbols are part of the line text, so they can also be typed: `{us_interstate|95} North {airport}`. Text that is not a known symbol is shown as it is.
 
