@@ -63,6 +63,7 @@ public class SymbolPickerScreen extends Screen {
     private int rowCount = 0;
     private int visibleRows = 1;
     private int scrollRow = 0;
+    private ScrollBar scrollBar;
     private boolean lineFull = false;
 
     private EditBox textBox;
@@ -138,6 +139,8 @@ public class SymbolPickerScreen extends Screen {
         }
         rowCount = row;
         visibleRows = Math.max(1, (height - 28 - GRID_TOP) / CELL_STEP_Y);
+        // Right of the grid, partly in the margin of the screen.
+        scrollBar = new ScrollBar(left + CONTENT_WIDTH - 2, GRID_TOP, visibleRows * CELL_STEP_Y - (CELL_STEP_Y - CELL_HEIGHT), rowCount, visibleRows, this::scrollTo);
         scrollTo(scrollRow);
 
         final int buttonWidth = CONTENT_WIDTH / 2 - 2;
@@ -216,8 +219,24 @@ public class SymbolPickerScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return scrollBar.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return scrollBar.mouseDragged(mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        scrollBar.mouseReleased();
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (mouseY >= GRID_TOP && rowCount > visibleRows) {
+        if (mouseY >= GRID_TOP && scrollBar.isVisible()) {
             scrollTo(scrollRow - (int)Math.signum(delta));
             return true;
         }
@@ -239,10 +258,11 @@ public class SymbolPickerScreen extends Screen {
                 graphics.drawString(font, category.text(), left(), rowY(category.row()) + 6, TEXT_COLOR);
             }
         }
-        if (rowCount > visibleRows) {
+        if (scrollBar.isVisible()) {
             Component scroll = Component.literal((scrollRow + 1) + "-" + (scrollRow + visibleRows) + " / " + rowCount);
             graphics.drawString(font, scroll, left() + CONTENT_WIDTH - font.width(scroll), 4, HINT_COLOR);
         }
+        scrollBar.render(graphics, scrollRow);
 
         super.render(graphics, mouseX, mouseY, partialTick);
 

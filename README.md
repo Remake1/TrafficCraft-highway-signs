@@ -94,8 +94,11 @@ Press **Symbols** to insert symbols into the selected line. Enter a number first
 
 Symbols are part of the line text, so they can also be typed: `{us_interstate|95} North {airport}`. Text that is not a known symbol is shown as it is.
 
-| Country | Symbols |
+Arrows have the text color of the line.
+
+| Category | Symbols |
 |---|---|
+| Arrows | `arrow_up`, `arrow_up_left`, `arrow_up_right`, `arrow_left`, `arrow_right`, `arrow_down`, `arrow_down_left`, `arrow_down_right`, `arrow_exit_left`, `arrow_exit_right` |
 | USA | `us_interstate`, `us_route` |
 | Netherlands | `nl_autosnelweg`, `nl_autoweg` |
 | Poland | `pl_autostrada`, `pl_wojewodzka` |
