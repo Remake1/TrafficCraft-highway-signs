@@ -36,6 +36,7 @@
     "gui.tchighwaysigns.highway_sign.error.no_space": "Not enough free space to resize the sign.",
     "gui.tchighwaysigns.highway_sign.error.not_mounted": "At least one block of the sign must be mounted on a post.",
     "gui.tchighwaysigns.highway_sign.error.invalid": "The sign could not be updated.",
+    "gui.tchighwaysigns.highway_sign.error.not_allowed": "You are not allowed to edit this sign.",
     "gui.tchighwaysigns.highway_sign.error.timeout": "The server did not respond.",
     "enum.tchighwaysigns.highway_arrow": "Arrow",
     "enum.tchighwaysigns.highway_arrow.none": "None",

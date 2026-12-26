@@ -82,7 +82,9 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
         OK,
         NO_SPACE,
         NOT_MOUNTED,
-        INVALID;
+        INVALID,
+        /** Sent by ordinal, so new values must be added at the end. */
+        NOT_ALLOWED;
     }
 
     /** Suppresses the "remove the whole sign" logic while the sign itself changes its cells. Server thread only. */
@@ -392,10 +394,15 @@ public class HighwaySignBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     /* INTERACTION */
 
+    /** @return {@code true} if the item opens the highway sign editor. */
+    public static boolean isEditorTool(ItemStack stack) {
+        return stack.is(ModTags.WRENCHES) && !(stack.getItem() instanceof BrushItem);
+    }
+
     @Override
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         ItemStack stack = pPlayer.getItemInHand(pHand);
-        if (stack.getItem() instanceof BrushItem || !stack.is(ModTags.WRENCHES) || pPlayer.isShiftKeyDown()) {
+        if (!isEditorTool(stack) || !pPlayer.mayBuild() || pPlayer.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
 

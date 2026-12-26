@@ -28,7 +28,7 @@ Breaking any block of a sign removes the whole sign.
 
 ## Development
 
-Use **JDK 17** for the game.
+Run Gradle with **JDK 21**. **JDK 17** must also be installed: Gradle finds it automatically and uses it to compile the mod and run the game.
 ```sh
 ./gradlew build               # jars in fabric/build/libs and forge/build/libs
 ./gradlew :fabric:runClient   # dev client (also :forge:runClient)

@@ -36,6 +36,7 @@
     "gui.tchighwaysigns.highway_sign.error.no_space": "Nicht genug freier Platz, um das Schild zu vergrößern.",
     "gui.tchighwaysigns.highway_sign.error.not_mounted": "Mindestens ein Block des Schildes muss an einem Pfosten befestigt sein.",
     "gui.tchighwaysigns.highway_sign.error.invalid": "Das Schild konnte nicht aktualisiert werden.",
+    "gui.tchighwaysigns.highway_sign.error.not_allowed": "Du darfst dieses Schild nicht bearbeiten.",
     "gui.tchighwaysigns.highway_sign.error.timeout": "Der Server hat nicht geantwortet.",
     "enum.tchighwaysigns.highway_arrow": "Pfeil",
     "enum.tchighwaysigns.highway_arrow.none": "Keiner",
