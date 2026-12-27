@@ -104,7 +104,7 @@ Arrows have the text color of the line.
 | Poland | `pl_autostrada`, `pl_wojewodzka` |
 | Germany | `de_autobahn`, `de_bundesstrasse`, `de_landesstrasse` |
 | Spain | `es_autovia`, `es_nacional`, `es_comarcal` |
-| Ukraine | `ua_european` (E), `ua_international` (М), `ua_national` (Н), `ua_regional` (Р), `ua_territorial` (Т) |
+| Ukraine | `ua_european` (E), `ua_international` (М, Н), `ua_regional` (Р, Т). For Н and Т roads, enter the letter too, e.g. `Н-01` |
 | Pictograms | `airport`, `airport_white`, `bus_station`, `train_station`, `hospital`, `parking` |
 
 ### Adding symbols with a resource pack
