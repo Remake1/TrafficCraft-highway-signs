@@ -1,0 +1,14 @@
+{
+    "category": "usa",
+    "width": 5,
+    "height": 3,
+    "background": "#00915A",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "EXIT 25", "align": "right" },
+        { "text": "{us_route|66} WEST", "scale": 1.75 },
+        { "text": "Springfield", "scale": 2 },
+        { "text": "1 MILE", "scale": 1.5 }
+    ]
+}

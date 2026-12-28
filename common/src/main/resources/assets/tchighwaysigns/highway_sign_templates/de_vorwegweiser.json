@@ -1,0 +1,14 @@
+{
+    "category": "germany",
+    "width": 5,
+    "height": 3,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "din_1451",
+    "lines": [
+        { "text": "{de_autobahn|7} Hannover", "scale": 1.5, "align": "left", "arrow": "up", "arrow_side": "left" },
+        { "text": "Hildesheim", "scale": 1.5, "align": "left", "arrow": "up_right", "arrow_side": "left" },
+        { "text": "{de_bundesstrasse|1} Hameln", "scale": 1.5, "align": "left", "arrow": "up_right", "arrow_side": "left" },
+        { "text": "500 m", "scale": 1.5 }
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "providers": [
+        { "type": "ttf", "file": "tchighwaysigns:din_1451.ttf", "size": 11.476, "oversample": 8, "shift": [0, 0.375] },
+        { "type": "reference", "id": "tchighwaysigns:overpass" }
+    ]
+}

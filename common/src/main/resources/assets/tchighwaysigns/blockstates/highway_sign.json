@@ -1,234 +1,388 @@
 {
-    "multipart": [
-        {
-            "when": {
-                "facing": "north"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/panel"
-            }
-        },
-        {
-            "when": {
-                "facing": "north",
-                "edge_top": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_top"
-            }
-        },
-        {
-            "when": {
-                "facing": "north",
-                "edge_bottom": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_bottom"
-            }
-        },
-        {
-            "when": {
-                "facing": "north",
-                "edge_left": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_left"
-            }
-        },
-        {
-            "when": {
-                "facing": "north",
-                "edge_right": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_right"
-            }
-        },
-        {
-            "when": {
-                "facing": "north",
-                "mounted": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/bracket"
-            }
-        },
-        {
-            "when": {
-                "facing": "east"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/panel",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "east",
-                "edge_top": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_top",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "east",
-                "edge_bottom": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_bottom",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "east",
-                "edge_left": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_left",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "east",
-                "edge_right": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_right",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "east",
-                "mounted": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/bracket",
-                "y": 90
-            }
-        },
-        {
-            "when": {
-                "facing": "south"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/panel",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "south",
-                "edge_top": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_top",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "south",
-                "edge_bottom": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_bottom",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "south",
-                "edge_left": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_left",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "south",
-                "edge_right": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_right",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "south",
-                "mounted": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/bracket",
-                "y": 180
-            }
-        },
-        {
-            "when": {
-                "facing": "west"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/panel",
-                "y": 270
-            }
-        },
-        {
-            "when": {
-                "facing": "west",
-                "edge_top": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_top",
-                "y": 270
-            }
-        },
-        {
-            "when": {
-                "facing": "west",
-                "edge_bottom": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_bottom",
-                "y": 270
-            }
-        },
-        {
-            "when": {
-                "facing": "west",
-                "edge_left": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_left",
-                "y": 270
-            }
-        },
-        {
-            "when": {
-                "facing": "west",
-                "edge_right": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/border_right",
-                "y": 270
-            }
-        },
-        {
-            "when": {
-                "facing": "west",
-                "mounted": "true"
-            },
-            "apply": {
-                "model": "tchighwaysigns:block/highway_sign/bracket",
-                "y": 270
-            }
-        }
-    ]
+    "variants": {
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right_mounted"},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right", "y": 270},
+        "corners=rounded,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_left_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/bottom_left_right_mounted", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right_mounted", "y": 90},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right_mounted"},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right_mounted", "y": 180},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right", "y": 270},
+        "corners=rounded,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded/top_bottom_left_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_left_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/bottom_left_right_mounted", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right_mounted", "y": 90},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right_mounted"},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right_mounted", "y": 180},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right", "y": 270},
+        "corners=rounded_borderless,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/rounded_borderless/top_bottom_left_right_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/plain_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/right", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/right_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right_mounted"},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_right_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_mounted"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/left_right_mounted", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right_mounted", "y": 90},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right_mounted"},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right_mounted", "y": 180},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right", "y": 270},
+        "corners=square,edge_bottom=false,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_left_right_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right_mounted"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_right_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right_mounted"},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=false,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_right_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_mounted"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_mounted"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=false,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right_mounted"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=false,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/bottom_left_right_mounted", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=east,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right_mounted", "y": 90},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=north,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right_mounted"},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=south,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right_mounted", "y": 180},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=false": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right", "y": 270},
+        "corners=square,edge_bottom=true,edge_left=true,edge_right=true,edge_top=true,facing=west,mounted=true": {"model": "tchighwaysigns:block/highway_sign/generated/square/top_bottom_left_right_mounted", "y": 270}
+    }
 }

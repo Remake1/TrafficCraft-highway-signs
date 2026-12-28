@@ -1,0 +1,19 @@
+{
+    "category": "spain",
+    "height": 11,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "prefix": "C-",
+        "example": "C-142"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/es_green",
+            "width": 17,
+            "cap": 2
+        }
+    ]
+}

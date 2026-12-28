@@ -10,6 +10,7 @@ import dev.remake1.tchighwaysigns.data.HighwaySignData;
 import dev.remake1.tchighwaysigns.network.packets.stc.HighwaySignResultPacket;
 import dev.remake1.tchighwaysigns.registry.ModNetworkManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
@@ -78,13 +79,38 @@ public class HighwaySignPacket {
 
         data.sanitize();
         HighwaySignData current = blockEntity.getData();
-        if (current.getWidth() != data.getWidth() || current.getHeight() != data.getHeight() || current.hasBorder() != data.hasBorder()) {
-            ResizeResult result = block.applyLayout(level, pos, data.getWidth(), data.getHeight(), data.hasBorder());
+        if (!mayEdit(sender, level, pos, state.getValue(HighwaySignBlock.FACING), current, data)) {
+            return ResizeResult.NOT_ALLOWED;
+        }
+        if (current.getWidth() != data.getWidth() || current.getHeight() != data.getHeight()
+            || current.hasBorder() != data.hasBorder() || current.hasRoundedCorners() != data.hasRoundedCorners()) {
+            ResizeResult result = block.applyLayout(level, pos, data.getWidth(), data.getHeight(), data.hasBorder(), data.hasRoundedCorners());
             if (result != ResizeResult.OK) {
                 return result;
             }
         }
         blockEntity.setData(data);
         return ResizeResult.OK;
+    }
+
+    /**
+     * The editor is only opened after similar checks on the client, but a modified client can send this packet at any time.
+     * @return {@code true} if the player holds a wrench and may modify every cell of the sign, before and after the change.
+     */
+    private static boolean mayEdit(ServerPlayer sender, ServerLevel level, BlockPos anchor, Direction facing, HighwaySignData current, HighwaySignData updated) {
+        if (!sender.mayBuild() || !(HighwaySignBlock.isEditorTool(sender.getMainHandItem()) || HighwaySignBlock.isEditorTool(sender.getOffhandItem()))) {
+            return false;
+        }
+
+        for (int x = 0; x < Math.max(current.getWidth(), updated.getWidth()); x++) {
+            for (int y = 0; y < Math.max(current.getHeight(), updated.getHeight()); y++) {
+                boolean affected = (x < current.getWidth() && y < current.getHeight()) || (x < updated.getWidth() && y < updated.getHeight());
+                // Checks spawn protection and the world border.
+                if (affected && !level.mayInteract(sender, HighwaySignBlock.cellPos(anchor, facing, x, y))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

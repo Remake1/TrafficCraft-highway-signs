@@ -1,0 +1,12 @@
+{
+    "category": "usa",
+    "width": 3,
+    "height": 2,
+    "background": "#FF7A00",
+    "text_color": "#000000",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "ROAD WORK", "scale": 1.25 },
+        { "text": "1 MILE", "scale": 1.25 }
+    ]
+}

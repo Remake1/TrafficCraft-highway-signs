@@ -1,0 +1,11 @@
+{
+    "category": "netherlands",
+    "width": 3,
+    "height": 1,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "Uit", "scale": 2, "arrow": "up_right", "arrow_side": "right_of_text" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "category": "ukraine",
+    "width": 5,
+    "height": 2,
+    "background": "#00915A",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "{ua_international|М-03}{ua_european|E 40} Київ", "scale": 1.5, "align": "left", "arrow": "up", "arrow_side": "left" },
+        { "text": "{ua_regional|Р-03} Чернігів", "scale": 1.5, "align": "left", "arrow": "up_right", "arrow_side": "left", "highlight": "#005BBF", "highlight_area": "text" },
+        { "text": "800 м", "scale": 1.5 }
+    ]
+}

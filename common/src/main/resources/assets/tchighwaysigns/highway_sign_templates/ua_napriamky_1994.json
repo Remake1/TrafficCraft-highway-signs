@@ -1,0 +1,13 @@
+{
+    "category": "ukraine",
+    "width": 5,
+    "height": 2,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "ДОНЕЦЬК", "scale": 1.5, "align": "left", "arrow": "up_left", "arrow_side": "left" },
+        { "text": "     СІМФЕРОПОЛЬ", "scale": 1.5, "align": "left", "arrow": "up_right", "arrow_side": "right" },
+        { "text": "      готель «ГУДЗОН» 6", "scale": 1.25, "align": "left", "arrow": "right", "arrow_side": "right", "text_color": "#000000", "highlight": "#FFFFFF", "highlight_area": "full_width", "stick_to_bottom": true }
+    ]
+}
