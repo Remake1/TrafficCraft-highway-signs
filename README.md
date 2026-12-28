@@ -68,7 +68,7 @@ Press **Aa** in the sign settings to change the font of the sign, shift-click to
 | [Roadgeek 2014](https://github.com/sammdot/roadgeek-fonts) by Sammi De Guzman | USA (Highway Gothic, series E modified; series D in route shields) | MIT |
 | DIN 1451, based on Alte DIN 1451 Mittelschrift by [Peter Wiegel](http://www.peter-wiegel.de) | Germany | OFL 1.1 |
 | [Russian Road Sign](https://github.com/shoorick/russian-road-sign-font) by Alexander Sapozhnikov | Russia | CC BY-SA 3.0 |
-| [Road UA](https://agentyzmin.github.io/Road-UA-Font/) Medium by Andriy Konstantynov | Ukraine | CC BY-ND 4.0 (bundled unmodified) |
+| [Road UA](https://agentyzmin.github.io/Road-UA-Font/) Medium by Andriy Konstantynov | Ukraine | CC BY-ND 4.0 |
 | [Overpass](https://github.com/RedHatOfficial/Overpass) Bold | | OFL 1.1 |
 
 ## Symbols

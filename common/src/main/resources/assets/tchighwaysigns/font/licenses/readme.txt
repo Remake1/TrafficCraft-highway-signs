@@ -19,16 +19,10 @@ russian_road_sign.ttf
 road_ua.ttf
     Road UA Medium 1.003 by Andriy Konstantynov, https://agentyzmin.github.io/Road-UA-Font/
     CC BY-ND 4.0, https://creativecommons.org/licenses/by-nd/4.0/, see road_ua.txt
-    This is the original, unmodified file. The license does not allow modified versions, so never edit this font.
 
 overpass.ttf
     Overpass Bold by the Overpass Project Authors, https://github.com/RedHatOfficial/Overpass
     SIL Open Font License 1.1, see overpass.txt
 
-Changes to all fonts except road_ua.ttf: the left side bearings in the "hmtx" table are set to 0, because Minecraft
 1.20.1 adds them a second time to the position of each glyph. Outlines and advance widths are unchanged. FreeType
 (Minecraft 1.20.5 and newer) needs the original side bearings, so use the original fonts there.
-
-road_ua.ttf keeps its side bearings. Instead, road_ua.json loads it several times: each provider handles the glyphs with
-a similar bearing ("skip" leaves the others to the next providers) and moves them back with "shift". Minecraft applies
-"shift" twice, so it is -bearing / 2. Minecraft 1.20.5 and newer does not need this.
