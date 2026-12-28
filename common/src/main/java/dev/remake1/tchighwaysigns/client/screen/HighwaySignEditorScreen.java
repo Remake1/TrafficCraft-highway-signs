@@ -2,69 +2,114 @@ package dev.remake1.tchighwaysigns.client.screen;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import org.lwjgl.glfw.GLFW;
 
 import dev.architectury.networking.NetworkManager;
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock.ResizeResult;
 import dev.remake1.tchighwaysigns.block.entity.HighwaySignBlockEntity;
 import dev.remake1.tchighwaysigns.client.HighwaySignClipboard;
-import dev.remake1.tchighwaysigns.client.ber.HighwaySignBlockEntityRenderer;
+import dev.remake1.tchighwaysigns.client.screen.EditorButton.Role;
+import dev.remake1.tchighwaysigns.data.HighlightArea;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignColorPresets;
 import dev.remake1.tchighwaysigns.data.HighwaySignData;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout.ArrowLayout;
-import dev.remake1.tchighwaysigns.data.HighwaySignLayout.LineLayout;
+import dev.remake1.tchighwaysigns.data.HighwaySignFont;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine;
 import dev.remake1.tchighwaysigns.data.HighwaySignLine.ArrowSide;
 import dev.remake1.tchighwaysigns.data.TextAlignment;
 import dev.remake1.tchighwaysigns.network.packets.cts.HighwaySignPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 
 /**
  * Editor for highway signs. Opened by right-clicking a highway sign with a wrench.
  * All changes are made on a local copy and only sent to the server when "Done" is pressed.
+ * <p>
+ * The settings are split into two tabs: the text lines with a toolbar for the selected line, and everything that
+ * belongs to the whole sign.
+ * </p>
  */
 public class HighwaySignEditorScreen extends Screen {
 
     private static final String KEY = "gui.tchighwaysigns.highway_sign.";
 
-    private static final int CONTENT_WIDTH = 300;
-    private static final int PREVIEW_TOP = 18;
-    private static final int PREVIEW_HEIGHT = 50;
-    private static final int ROW_HEIGHT = 20;
-    private static final int WIDGET_HEIGHT = 18;
-    private static final int SWATCH_SIZE = 18;
-    private static final int LABEL_WIDTH = 64;
+    // The smallest possible screen is 320 x 240.
+    private static final int MIN_CONTENT_WIDTH = 304;
+    private static final int MAX_CONTENT_WIDTH = 344;
+    private static final int TITLE_Y = 4;
+    private static final int PREVIEW_TOP = 15;
+    private static final int MIN_PREVIEW_HEIGHT = 48;
+    private static final int MAX_PREVIEW_HEIGHT = 90;
+    private static final float MAX_PREVIEW_SCALE = 48.0f;
+    private static final int TAB_WIDTH = 84;
+    private static final int TAB_HEIGHT = 16;
+    private static final int BOTTOM_BUTTON_HEIGHT = 20;
+
+    private static final int WIDGET_SIZE = 16;
+    private static final int ROW_STEP = WIDGET_SIZE + 2;
+    private static final int PANEL_PADDING = 4;
+    private static final int PANEL_GAP = 3;
+    private static final int PANEL_TITLE_HEIGHT = 11;
+    private static final int STEPPER_VALUE_WIDTH = 34;
+    private static final int LINE_HEADER_HEIGHT = 15;
+    private static final int LINE_PANEL_HEIGHT = PANEL_PADDING * 2 + LINE_HEADER_HEIGHT + PANEL_TITLE_HEIGHT + WIDGET_SIZE;
+    private static final int LINE_NUMBER_WIDTH = 16;
+    private static final int SCROLLBAR_WIDTH = 3;
+
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int HINT_COLOR = 0xFFA0A0A0;
+    private static final int GROUP_COLOR = 0xFFFFD37F;
     private static final int STATUS_COLOR = 0xFFFF5555;
+    private static final int PANEL_COLOR = 0xA0101010;
+    private static final int PANEL_BORDER_COLOR = 0xFF505050;
+    private static final int SELECTED_ROW_COLOR = 0x50FFFFFF;
     private static final int SERVER_TIMEOUT_TICKS = 200;
+    /** How long messages that are no errors replace the title. */
+    private static final int STATUS_TICKS = 100;
     private static final float[] SCALES = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
 
-    private static record Swatch(int x, int y, int color, boolean selected) {}
-    private static record Label(Component text, int x, int y) {}
+    private enum Tab { TEXT, SIGN }
+
+    private static record Label(Component text, int x, int y, int color) {}
+    private static record Panel(int x, int y, int width, int height) {}
+    private static record LineBox(EditBox box, int index) {}
 
     private final BlockPos anchor;
     private final HighwaySignData data;
 
-    private final List<Swatch> swatches = new ArrayList<>();
+    private final List<Panel> panels = new ArrayList<>();
     private final List<Label> labels = new ArrayList<>();
+    private final List<LineBox> lineBoxes = new ArrayList<>();
+    /** The toolbar of the selected line. Replaced on its own if another line is selected, so that the text box keeps the focus. */
+    private final List<AbstractWidget> lineWidgets = new ArrayList<>();
+    private final List<Label> lineLabels = new ArrayList<>();
+
+    private Tab tab = Tab.TEXT;
+    private int selectedLine = 0;
     private int scrollOffset = 0;
     private int visibleLines = 1;
+    private boolean draggingScrollbar = false;
     private boolean needsRebuild = false;
+    private boolean needsLineRebuild = false;
+    private boolean focusSelectedLine = false;
     private boolean waitingForServer = false;
     private int waitTicks = 0;
     private Component status = null;
     private boolean statusIsError = false;
+    private int statusTicks = 0;
 
     public HighwaySignEditorScreen(HighwaySignBlockEntity blockEntity) {
         super(Component.translatable(KEY + "title"));
@@ -80,12 +125,38 @@ public class HighwaySignEditorScreen extends Screen {
         return false;
     }
 
+    // --- Layout ---
+
+    private int contentWidth() {
+        return Mth.clamp(width - 16, MIN_CONTENT_WIDTH, MAX_CONTENT_WIDTH);
+    }
+
     private int left() {
-        return (width - CONTENT_WIDTH) / 2;
+        return (width - contentWidth()) / 2;
+    }
+
+    private int previewHeight() {
+        return Mth.clamp(height / 5, MIN_PREVIEW_HEIGHT, MAX_PREVIEW_HEIGHT);
+    }
+
+    private int tabsTop() {
+        return PREVIEW_TOP + previewHeight() + 4;
+    }
+
+    private int contentTop() {
+        return tabsTop() + TAB_HEIGHT + 2;
+    }
+
+    private int bottomBarTop() {
+        return height - BOTTOM_BUTTON_HEIGHT - 3;
     }
 
     private int linesTop() {
-        return PREVIEW_TOP + PREVIEW_HEIGHT + 4 + ROW_HEIGHT * 4 + 2;
+        return contentTop() + LINE_PANEL_HEIGHT + PANEL_GAP + 3;
+    }
+
+    private int maxScrollOffset() {
+        return Math.max(0, data.getLines().size() - visibleLines);
     }
 
     private void requestRebuild() {
@@ -94,96 +165,204 @@ public class HighwaySignEditorScreen extends Screen {
 
     @Override
     protected void init() {
-        swatches.clear();
+        panels.clear();
         labels.clear();
+        lineBoxes.clear();
+        lineWidgets.clear();
+        lineLabels.clear();
 
         final int left = left();
-        int y = PREVIEW_TOP + PREVIEW_HEIGHT + 4;
+        final int right = left + contentWidth();
+        addTab(left, Tab.TEXT);
+        addTab(left + TAB_WIDTH + 2, Tab.SIGN);
+        addBottomBar(left, right, bottomBarTop());
 
-        // --- Row 1: size and border ---
-        labels.add(new Label(Component.translatable(KEY + "size"), left, y + 5));
-        addSizePicker(left + LABEL_WIDTH, y, "W", data.getWidth(), HighwaySignData.MIN_WIDTH, HighwaySignData.MAX_WIDTH, w -> data.setSize(w, data.getHeight()));
-        addSizePicker(left + LABEL_WIDTH + 70, y, "H", data.getHeight(), HighwaySignData.MIN_HEIGHT, HighwaySignData.MAX_HEIGHT, h -> data.setSize(data.getWidth(), h));
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "border").append(": ").append(CommonComponents.optionStatus(data.hasBorder())), b -> {
-            data.setBorder(!data.hasBorder());
-            requestRebuild();
-        }).bounds(left + CONTENT_WIDTH - 90, y, 90, WIDGET_HEIGHT).build());
-        y += ROW_HEIGHT;
-
-        // --- Row 2 and 3: colors ---
-        addColorRow(left, y, Component.translatable(KEY + "background"), data.getBackgroundColor(), data::setBackgroundColor);
-        y += ROW_HEIGHT;
-        addColorRow(left, y, Component.translatable(KEY + "text_color"), data.getTextColor(), data::setTextColor);
-        y += ROW_HEIGHT;
-
-        // --- Row 4: lane arrows ---
-        addLaneRow(left, y);
-
-        // --- Lines ---
-        final int linesTop = linesTop();
-        visibleLines = Math.max(1, (height - 28 - linesTop) / ROW_HEIGHT);
-        scrollOffset = Math.max(0, Math.min(scrollOffset, data.getLines().size() - visibleLines));
-        for (int i = scrollOffset; i < Math.min(data.getLines().size(), scrollOffset + visibleLines); i++) {
-            addLineRow(left, linesTop + (i - scrollOffset) * ROW_HEIGHT, i);
+        if (tab == Tab.TEXT) {
+            initTextTab(left, right);
+        } else {
+            initSignTab(left, right);
         }
-
-        // --- Bottom bar ---
-        final int bottom = height - 24;
-        Button addLine = addRenderableWidget(Button.builder(Component.translatable(KEY + "add_line", data.getLines().size(), data.getMaxLines()), b -> {
-            data.getLines().add(new HighwaySignLine());
-            scrollOffset = Math.max(0, data.getLines().size() - visibleLines);
-            requestRebuild();
-        }).bounds(left, bottom, 70, 20).build());
-        addLine.active = data.canAddLine();
-
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "copy"), b -> copy())
-            .bounds(left + 74, bottom, 50, 20).tooltip(Tooltip.create(Component.translatable(KEY + "copy.tooltip"))).build());
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "paste"), b -> paste())
-            .bounds(left + 126, bottom, 50, 20).tooltip(Tooltip.create(Component.translatable(KEY + "paste.tooltip"))).build());
-
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + CONTENT_WIDTH - 122, bottom, 60, 20).build());
-        Button done = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> save()).bounds(left + CONTENT_WIDTH - 60, bottom, 60, 20).build());
-        done.active = !waitingForServer;
     }
 
-    private void addSizePicker(int x, int y, String name, int value, int min, int max, IntConsumer setter) {
-        labels.add(new Label(Component.literal(name + ": " + value), x + 20, y + 5));
-        Button minus = addRenderableWidget(Button.builder(Component.literal("-"), b -> {
+    private void addTab(int x, Tab value) {
+        final String key = KEY + "tab." + value.name().toLowerCase(Locale.ROOT);
+        addRenderableWidget(new EditorButton(x, tabsTop(), TAB_WIDTH, TAB_HEIGHT, Role.SETTING, Component.translatable(key), () -> {
+            tab = value;
+            requestRebuild();
+        }).selected(tab == value).tip(Component.translatable(key + ".tooltip")));
+    }
+
+    /** Tools for the whole sign on the left, leaving the editor on the right. */
+    private void addBottomBar(int left, int right, int y) {
+        final int iconWidth = 24;
+        final int leaveWidth = 40;
+        final Component templates = Component.translatable(KEY + "templates");
+        final int templatesWidth = font.width(templates) + EditorIcon.SIZE + 16;
+
+        int x = left;
+        addRenderableWidget(new EditorButton(x, y, templatesWidth, BOTTOM_BUTTON_HEIGHT, Role.TOOL, templates, this::openTemplatePicker)
+            .iconWithText(EditorIcon.TEMPLATES).tip(Component.translatable(KEY + "templates.tooltip")));
+        x += templatesWidth + 8;
+        addRenderableWidget(new EditorButton(x, y, iconWidth, BOTTOM_BUTTON_HEIGHT, Role.TOOL, Component.translatable(KEY + "copy"), this::copy)
+            .icon(EditorIcon.COPY).tip(Component.translatable(KEY + "copy.tooltip")));
+        x += iconWidth + 2;
+        addRenderableWidget(new EditorButton(x, y, iconWidth, BOTTOM_BUTTON_HEIGHT, Role.TOOL, Component.translatable(KEY + "paste"), this::paste)
+            .icon(EditorIcon.PASTE).tip(Component.translatable(KEY + "paste.tooltip")));
+
+        addRenderableWidget(new EditorButton(right - leaveWidth * 2 - 2, y, leaveWidth, BOTTOM_BUTTON_HEIGHT, Role.DANGER, CommonComponents.GUI_CANCEL, this::onClose)
+            .icon(EditorIcon.CANCEL).tip(Component.translatable(KEY + "cancel.tooltip")));
+        addRenderableWidget(new EditorButton(right - leaveWidth, y, leaveWidth, BOTTOM_BUTTON_HEIGHT, Role.CONFIRM, CommonComponents.GUI_DONE, this::save)
+            .icon(EditorIcon.DONE).enabled(!waitingForServer).tip(Component.translatable(KEY + "done.tooltip")));
+    }
+
+    /** Adds the frame of a group of settings. */
+    private void addPanel(int x, int y, int width, int height, String titleKey) {
+        panels.add(new Panel(x, y, width, height));
+        labels.add(new Label(Component.translatable(KEY + titleKey), x + PANEL_PADDING, y + PANEL_PADDING, GROUP_COLOR));
+    }
+
+    /**
+     * Adds a value with a button to decrease and one to increase it.
+     * @return The x coordinate behind the added widgets.
+     */
+    private int addStepper(Consumer<AbstractWidget> widgets, List<Label> labels, int x, int y, int valueWidth, String value, Component name,
+        boolean canDecrease, boolean canIncrease, Runnable decrease, Runnable increase) {
+        widgets.accept(new EditorButton(x, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, Component.translatable(KEY + "decrease", name), decrease)
+            .icon(EditorIcon.MINUS).enabled(canDecrease).tip(Component.translatable(KEY + "decrease", name)));
+        x += WIDGET_SIZE;
+        labels.add(new Label(Component.literal(value), x + (valueWidth - font.width(value) + 1) / 2, y + 4, TEXT_COLOR));
+        x += valueWidth;
+        widgets.accept(new EditorButton(x, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, Component.translatable(KEY + "increase", name), increase)
+            .icon(EditorIcon.PLUS).enabled(canIncrease).tip(Component.translatable(KEY + "increase", name)));
+        return x + WIDGET_SIZE;
+    }
+
+    private int addScaleStepper(Consumer<AbstractWidget> widgets, List<Label> labels, int x, int y, float value, Component name, boolean enabled, Consumer<Float> setter) {
+        return addStepper(widgets, labels, x, y, STEPPER_VALUE_WIDTH, String.format(Locale.ROOT, "%.2fx", value), name,
+            enabled && value > SCALES[0], enabled && value < SCALES[SCALES.length - 1],
+            () -> {
+                setter.accept(nextScale(value, -1));
+                requestRebuild();
+            }, () -> {
+                setter.accept(nextScale(value, 1));
+                requestRebuild();
+            });
+    }
+
+    // --- Tab: settings of the whole sign ---
+
+    private void initSignTab(int left, int right) {
+        final int rowPanelHeight = PANEL_PADDING * 2 + PANEL_TITLE_HEIGHT + WIDGET_SIZE;
+        int y = contentTop();
+
+        // Size and style share a row.
+        final int sizeWidth = 178;
+        addPanel(left, y, sizeWidth, rowPanelHeight, "size");
+        final int rowY = y + PANEL_PADDING + PANEL_TITLE_HEIGHT;
+        int x = addSizeSetting(left + PANEL_PADDING, rowY, "width", data.getWidth(), HighwaySignData.MIN_WIDTH, HighwaySignData.MAX_WIDTH, w -> data.setSize(w, data.getHeight()));
+        addSizeSetting(x + 8, rowY, "height", data.getHeight(), HighwaySignData.MIN_HEIGHT, HighwaySignData.MAX_HEIGHT, h -> data.setSize(data.getWidth(), h));
+
+        final int styleX = left + sizeWidth + PANEL_GAP;
+        addPanel(styleX, y, right - styleX, rowPanelHeight, "style");
+        final int fontWidth = 28;
+        addRenderableWidget(new EditorButton(styleX + PANEL_PADDING, rowY, fontWidth, WIDGET_SIZE, Role.SETTING, data.getFont().format("Aa"), () -> {
+            data.setFont(cycle(HighwaySignFont.values(), data.getFont()));
+            requestRebuild();
+        }).tip(Component.translatable(KEY + "font", data.getFont().getValueTranslation())));
+        final int borderX = styleX + PANEL_PADDING + fontWidth + 2;
+        final int cornersX = right - PANEL_PADDING - WIDGET_SIZE;
+        addRenderableWidget(new EditorButton(borderX, rowY, cornersX - 2 - borderX, WIDGET_SIZE, Role.SETTING,
+            Component.translatable(KEY + "border").append(": ").append(CommonComponents.optionStatus(data.hasBorder())), () -> {
+                data.setBorder(!data.hasBorder());
+                requestRebuild();
+            }));
+        final Component corners = CommonComponents.optionStatus(Component.translatable(KEY + "rounded_corners"), data.hasRoundedCorners());
+        addRenderableWidget(new EditorButton(cornersX, rowY, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, corners, () -> {
+            data.setRoundedCorners(!data.hasRoundedCorners());
+            requestRebuild();
+        }).icon(EditorIcon.ROUNDED_CORNERS).selected(data.hasRoundedCorners()).tip(corners));
+        y += rowPanelHeight + PANEL_GAP;
+
+        final int colorsHeight = rowPanelHeight + ROW_STEP;
+        addPanel(left, y, right - left, colorsHeight, "colors");
+        final Component background = Component.translatable(KEY + "background");
+        final Component text = Component.translatable(KEY + "text_color");
+        final int swatchesX = left + PANEL_PADDING + Math.max(font.width(background), font.width(text)) + 8;
+        addColorRow(left + PANEL_PADDING, swatchesX, y + PANEL_PADDING + PANEL_TITLE_HEIGHT, background, data.getBackgroundColor(), data::setBackgroundColor);
+        addColorRow(left + PANEL_PADDING, swatchesX, y + PANEL_PADDING + PANEL_TITLE_HEIGHT + ROW_STEP, text, data.getTextColor(), data::setTextColor);
+        y += colorsHeight + PANEL_GAP;
+
+        addPanel(left, y, right - left, rowPanelHeight, "lanes");
+        addLaneRow(left + PANEL_PADDING, right - PANEL_PADDING, y + PANEL_PADDING + PANEL_TITLE_HEIGHT);
+    }
+
+    private int addSizeSetting(int x, int y, String nameKey, int value, int min, int max, IntConsumer setter) {
+        final Component name = Component.translatable(KEY + nameKey);
+        labels.add(new Label(name, x, y + 4, TEXT_COLOR));
+        return addStepper(this::addRenderableWidget, labels, x + font.width(name) + 4, y, 14, Integer.toString(value), name, value > min, value < max, () -> {
             setter.accept(value - 1);
             requestRebuild();
-        }).bounds(x, y, 18, WIDGET_HEIGHT).build());
-        minus.active = value > min;
-        Button plus = addRenderableWidget(Button.builder(Component.literal("+"), b -> {
+        }, () -> {
             setter.accept(value + 1);
             requestRebuild();
-        }).bounds(x + 48, y, 18, WIDGET_HEIGHT).build());
-        plus.active = value < max;
+        });
     }
 
-    private void addLaneRow(int left, int y) {
-        final List<HighwayArrow> lanes = data.getLaneArrows();
-        labels.add(new Label(Component.translatable(KEY + "lanes"), left, y + 5));
-        addSizePicker(left + LABEL_WIDTH, y, "#", lanes.size(), 0, HighwaySignData.MAX_LANES, this::resizeLanes);
-
-        // Lane buttons share the space between the count picker and the scale button.
-        int x = left + LABEL_WIDTH + 70;
-        final int available = left + CONTENT_WIDTH - 36 - 2 - x;
-        final int step = lanes.isEmpty() ? 24 : Math.min(24, available / lanes.size());
-        for (int i = 0; i < lanes.size(); i++) {
-            final int index = i;
-            final HighwayArrow arrow = lanes.get(i);
-            addRenderableWidget(Button.builder(Component.literal(arrowSymbol(arrow)), b -> {
-                lanes.set(index, cycleArrow(arrow));
+    private void addColorRow(int labelX, int x, int y, Component label, int current, IntConsumer setter) {
+        labels.add(new Label(label, labelX, y + 4, TEXT_COLOR));
+        boolean custom = true;
+        for (int color : HighwaySignColorPresets.ALL) {
+            final boolean selected = (current | 0xFF000000) == color;
+            custom &= !selected;
+            addRenderableWidget(new EditorButton(x, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, label.copy().append(": " + hex(color)), () -> {
+                setter.accept(color);
                 requestRebuild();
-            }).bounds(x, y, step - 2, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "lanes.arrow", index + 1, arrow.getValueTranslation()))).build());
-            x += step;
+            }).face((graphics, button, c) -> drawSwatch(graphics, button, color)).selected(selected));
+            x += ROW_STEP;
         }
 
-        Button scale = addRenderableWidget(Button.builder(Component.literal(String.format("%.2fx", data.getLaneArrowScale())), b -> {
-            data.setLaneArrowScale(nextScale(data.getLaneArrowScale(), hasShiftDown() ? -1 : 1));
-            requestRebuild();
-        }).bounds(left + CONTENT_WIDTH - 36, y, 36, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "lanes.scale"))).build());
-        scale.active = !lanes.isEmpty();
+        // Shows all hues, or the picked color if it is not one of the presets.
+        final Component tooltip = Component.translatable(KEY + "custom_color", hex(current));
+        EditorButton picker = new EditorButton(x + 4, y, WIDGET_SIZE * 2, WIDGET_SIZE, Role.SETTING, tooltip, () -> openColorPicker(current, setter, null));
+        if (custom) {
+            picker.face((graphics, button, c) -> drawSwatch(graphics, button, current));
+        } else {
+            picker.face((graphics, button, c) -> drawHues(graphics, button));
+        }
+        addRenderableWidget(picker.selected(custom).tip(tooltip));
+    }
+
+    private void addLaneRow(int left, int right, int y) {
+        final List<HighwayArrow> lanes = data.getLaneArrows();
+        final int count = lanes.size();
+        int x = addStepper(this::addRenderableWidget, labels, left, y, 14, Integer.toString(count), Component.translatable(KEY + "lanes"),
+            count > 0, count < HighwaySignData.MAX_LANES, () -> {
+                resizeLanes(count - 1);
+                requestRebuild();
+            }, () -> {
+                resizeLanes(count + 1);
+                requestRebuild();
+            }) + 6;
+        if (lanes.isEmpty()) {
+            labels.add(new Label(Component.translatable(KEY + "lanes.none"), x, y + 4, HINT_COLOR));
+            return;
+        }
+
+        final int scaleX = right - WIDGET_SIZE * 2 - STEPPER_VALUE_WIDTH;
+        addScaleStepper(this::addRenderableWidget, labels, scaleX, y, data.getLaneArrowScale(), Component.translatable(KEY + "lanes.scale"), true, data::setLaneArrowScale);
+
+        // The lane buttons share the space between the two steppers.
+        final int step = Math.min(24, (scaleX - 4 - x) / count);
+        for (int i = 0; i < count; i++) {
+            final int index = i;
+            final HighwayArrow arrow = lanes.get(i);
+            final Component tooltip = Component.translatable(KEY + "lanes.arrow", index + 1, arrow.getValueTranslation());
+            addRenderableWidget(new EditorButton(x, y, step - 2, WIDGET_SIZE, Role.SETTING, tooltip, () -> {
+                lanes.set(index, cycle(HighwayArrow.values(), arrow));
+                requestRebuild();
+            }).face((graphics, button, color) -> drawArrowFace(graphics, button, arrow, color)).tip(tooltip));
+            x += step;
+        }
     }
 
     /** Adds lanes (copying the arrow of the last lane) or removes lanes from the right. */
@@ -198,122 +377,223 @@ public class HighwaySignEditorScreen extends Screen {
         }
     }
 
-    /** @return The next arrow, or the previous one while shift is held. */
-    private static HighwayArrow cycleArrow(HighwayArrow current) {
-        HighwayArrow[] values = HighwayArrow.values();
-        int step = hasShiftDown() ? values.length - 1 : 1;
-        return values[(current.ordinal() + step) % values.length];
+    // --- Tab: text lines ---
+
+    private void initTextTab(int left, int right) {
+        final int lineCount = data.getLines().size();
+        final Component addText = Component.translatable(KEY + "add_line", lineCount, data.getMaxLines());
+        final int addWidth = font.width(addText) + 12;
+        addRenderableWidget(new EditorButton(right - addWidth, tabsTop(), addWidth, TAB_HEIGHT, Role.CONFIRM, addText, () -> {
+            data.getLines().add(new HighwaySignLine());
+            selectLine(data.getLines().size() - 1);
+        }).enabled(data.canAddLine()));
+
+        panels.add(new Panel(left, contentTop(), right - left, LINE_PANEL_HEIGHT));
+
+        visibleLines = Math.max(1, (bottomBarTop() - 4 - linesTop()) / ROW_STEP);
+        scrollOffset = Mth.clamp(scrollOffset, 0, maxScrollOffset());
+        final int shownLines = Math.min(lineCount, visibleLines);
+        if (shownLines > 0) {
+            panels.add(new Panel(left, linesTop() - 3, right - left, shownLines * ROW_STEP + 4));
+        }
+        for (int i = scrollOffset; i < scrollOffset + shownLines; i++) {
+            addLineBox(left, right, linesTop() + (i - scrollOffset) * ROW_STEP, i);
+        }
+
+        rebuildLineToolbar();
     }
 
-    private void addColorRow(int left, int y, Component label, int current, IntConsumer setter) {
-        labels.add(new Label(label, left, y + 5));
-        int x = left + LABEL_WIDTH;
-        for (int color : HighwaySignColorPresets.ALL) {
-            final int c = color;
-            addRenderableWidget(Button.builder(Component.empty(), b -> {
-                setter.accept(c);
-                requestRebuild();
-            }).bounds(x, y, SWATCH_SIZE, WIDGET_HEIGHT).build());
-            swatches.add(new Swatch(x, y, c, (current | 0xFF000000) == c));
-            x += SWATCH_SIZE + 2;
-        }
-
-        boolean custom = true;
-        for (int color : HighwaySignColorPresets.ALL) {
-            if ((current | 0xFF000000) == color) custom = false;
-        }
-        Button customButton = addRenderableWidget(Button.builder(Component.literal("..."), b -> {
-            openColorPicker(current, setter);
-        }).bounds(x, y, SWATCH_SIZE + 12, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "custom_color", String.format("#%06X", current & 0xFFFFFF)))).build());
-        if (custom) {
-            swatches.add(new Swatch(x + SWATCH_SIZE + 14, y, current, true));
-        }
-    }
-
-    private void addLineRow(int left, int y, int index) {
+    private void addLineBox(int left, int right, int y, int index) {
         final HighwaySignLine line = data.getLines().get(index);
-        int x = left;
+        final int x = left + LINE_NUMBER_WIDTH;
+        EditBox box = new EditBox(font, x + 1, y + 1, right - SCROLLBAR_WIDTH - 5 - x, WIDGET_SIZE - 2, Component.translatable(KEY + "line.text"));
+        box.setMaxLength(HighwaySignLine.MAX_TEXT_LENGTH);
+        box.setValue(line.getText());
+        box.setResponder(line::setText);
+        addRenderableWidget(box);
+        lineBoxes.add(new LineBox(box, index));
+    }
 
-        EditBox text = new EditBox(font, x + 1, y + 1, 88, WIDGET_HEIGHT - 2, Component.translatable(KEY + "line.text"));
-        text.setMaxLength(HighwaySignLine.MAX_TEXT_LENGTH);
-        text.setValue(line.getText());
-        text.setResponder(line::setText);
-        addRenderableWidget(text);
-        x += 92;
+    /** Selects a line, scrolls to it and focuses its text box. */
+    private void selectLine(int index) {
+        selectedLine = index;
+        scrollOffset = Mth.clamp(scrollOffset, index - visibleLines + 1, index);
+        focusSelectedLine = true;
+        requestRebuild();
+    }
 
-        addRenderableWidget(Button.builder(Component.literal(alignmentSymbol(line.getAlignment())), b -> {
-            line.setAlignment(line.getAlignment().next());
-            requestRebuild();
-        }).bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.alignment", line.getAlignment().getValueTranslation()))).build());
-        x += 22;
+    private void moveSelectedLine(int direction) {
+        final List<HighwaySignLine> lines = data.getLines();
+        final int target = selectedLine + direction;
+        HighwaySignLine line = lines.get(selectedLine);
+        lines.set(selectedLine, lines.get(target));
+        lines.set(target, line);
+        selectLine(target);
+    }
 
-        addRenderableWidget(Button.builder(Component.literal(String.format("%.2fx", line.getScale())), b -> {
-            line.setScale(nextScale(line.getScale(), hasShiftDown() ? -1 : 1));
-            requestRebuild();
-        }).bounds(x, y, 36, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.scale"))).build());
-        x += 38;
+    private <T extends AbstractWidget> T addLineWidget(T widget) {
+        lineWidgets.add(widget);
+        return addRenderableWidget(widget);
+    }
 
-        addLineColorButton(x, y, "A", "line.text_color", line.getCustomTextColor(), data.getTextColor(), line::setTextColor);
-        x += SWATCH_SIZE + 2;
-        addLineColorButton(x, y, "\u25A2", "line.highlight", line.getHighlightColor(), HighwaySignColorPresets.WHITE, line::setHighlightColor);
-        x += SWATCH_SIZE + 2;
+    /** Creates the settings of the selected line, separated into groups. */
+    private void rebuildLineToolbar() {
+        lineWidgets.forEach(this::removeWidget);
+        lineWidgets.clear();
+        lineLabels.clear();
 
-        addRenderableWidget(Button.builder(Component.literal(arrowSymbol(line.getArrow())), b -> {
-            line.setArrow(cycleArrow(line.getArrow()));
-            requestRebuild();
-        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow", line.getArrow().getValueTranslation()))).build());
-        x += 32;
+        final int left = left() + PANEL_PADDING;
+        final int right = left() + contentWidth() - PANEL_PADDING;
+        final int lineCount = data.getLines().size();
+        int y = contentTop() + PANEL_PADDING;
+        if (lineCount == 0) {
+            lineLabels.add(new Label(Component.translatable(KEY + "line.none"), left, y + 3, HINT_COLOR));
+            return;
+        }
+        selectedLine = Mth.clamp(selectedLine, 0, lineCount - 1);
+        final int index = selectedLine;
+        final HighwaySignLine line = data.getLines().get(index);
 
-        Button side = addRenderableWidget(Button.builder(Component.literal(arrowSideSymbol(line.getArrowSide())), b -> {
-            ArrowSide[] values = ArrowSide.values();
-            int step = hasShiftDown() ? values.length - 1 : 1;
-            line.setArrowSide(values[(line.getArrowSide().ordinal() + step) % values.length]);
-            requestRebuild();
-        }).bounds(x, y, 30, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().name().toLowerCase())))).build());
-        side.active = line.getArrow().isVisible();
-        x += 32;
-
-        addRenderableWidget(Button.builder(Component.literal("✕"), b -> {
+        // --- Header: actions ---
+        final int buttonHeight = LINE_HEADER_HEIGHT - 1;
+        lineLabels.add(new Label(Component.translatable(KEY + "line.selected", index + 1), left, y + 3, TEXT_COLOR));
+        int x = right - 20;
+        addLineWidget(new EditorButton(x, y, 20, buttonHeight, Role.DANGER, Component.translatable(KEY + "line.remove"), () -> {
             data.getLines().remove(index);
             requestRebuild();
-        }).bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.remove"))).build());
-        x += 22;
+        }).icon(EditorIcon.REMOVE).tip(Component.translatable(KEY + "line.remove")));
+        x -= 28;
+        addLineWidget(new EditorButton(x, y, 20, buttonHeight, Role.SETTING, Component.translatable(KEY + "line.move_down"), () -> moveSelectedLine(1))
+            .icon(EditorIcon.DOWN).enabled(index < lineCount - 1).tip(Component.translatable(KEY + "line.move_down")));
+        x -= 21;
+        addLineWidget(new EditorButton(x, y, 20, buttonHeight, Role.SETTING, Component.translatable(KEY + "line.move_up"), () -> moveSelectedLine(-1))
+            .icon(EditorIcon.UP).enabled(index > 0).tip(Component.translatable(KEY + "line.move_up")));
+        final Component symbols = Component.translatable(KEY + "line.symbols.button");
+        final int symbolsWidth = font.width(symbols) + EditorIcon.SIZE + 14;
+        x -= symbolsWidth + 8;
+        addLineWidget(new EditorButton(x, y, symbolsWidth, buttonHeight, Role.TOOL, symbols, () -> openSymbolPicker(line))
+            .iconWithText(EditorIcon.SYMBOLS).tip(Component.translatable(KEY + "line.symbols")));
+        y += LINE_HEADER_HEIGHT;
 
-        Button up = addRenderableWidget(Button.builder(Component.literal("↑"), b -> {
-            HighwaySignLine previous = data.getLines().get(index - 1);
-            data.getLines().set(index - 1, line);
-            data.getLines().set(index, previous);
+        // --- Settings ---
+        final int scaleWidth = WIDGET_SIZE * 2 + STEPPER_VALUE_WIDTH;
+        final int positionWidth = ROW_STEP * 4 + 4;
+        final int colorsWidth = ROW_STEP * 2;
+        final int arrowWidth = ROW_STEP * 2 + 4;
+        final int gap = (right - left - scaleWidth - positionWidth - colorsWidth - arrowWidth) / 3;
+        final int captionY = y + 2;
+        y += PANEL_TITLE_HEIGHT;
+
+        x = left;
+        lineLabels.add(new Label(Component.translatable(KEY + "line.scale"), x, captionY, GROUP_COLOR));
+        addScaleStepper(this::addLineWidget, lineLabels, x, y, line.getScale(), Component.translatable(KEY + "line.scale"), true, line::setScale);
+        x += scaleWidth + gap;
+
+        lineLabels.add(new Label(Component.translatable(KEY + "line.group.position"), x, captionY, GROUP_COLOR));
+        addAlignmentButton(x, y, line, TextAlignment.LEFT, EditorIcon.ALIGN_LEFT);
+        addAlignmentButton(x + ROW_STEP, y, line, TextAlignment.CENTER, EditorIcon.ALIGN_CENTER);
+        addAlignmentButton(x + ROW_STEP * 2, y, line, TextAlignment.RIGHT, EditorIcon.ALIGN_RIGHT);
+        final Component position = Component.translatable(KEY + "line.position", Component.translatable(KEY + "line.position." + (line.sticksToBottom() ? "bottom" : "centered")));
+        addLineWidget(new EditorButton(x + ROW_STEP * 3 + 4, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, position, () -> {
+            line.setStickToBottom(!line.sticksToBottom());
             requestRebuild();
-        }).bounds(x, y, 20, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + "line.move_up"))).build());
-        up.active = index > 0;
+        }).icon(EditorIcon.STICK_TO_BOTTOM).selected(line.sticksToBottom()).tip(position));
+        x += positionWidth + gap;
+
+        lineLabels.add(new Label(Component.translatable(KEY + "line.group.colors"), x, captionY, GROUP_COLOR));
+        addLineColorButton(x, y, "line.text_color", line.getCustomTextColor(), data.getTextColor(), line::setTextColor, null, () -> arrowColorOption(line),
+            (graphics, button, color) -> {
+                if (line.hasCustomTextColor()) {
+                    graphics.fill(button.iconX() + 1, button.iconY() + 9, button.iconX() + EditorIcon.SIZE - 1, button.iconY() + EditorIcon.SIZE - 1, line.getCustomTextColor());
+                }
+                EditorIcon.TEXT_COLOR.draw(graphics, button.iconX(), button.iconY(), color);
+            });
+        addLineColorButton(x + ROW_STEP, y, "line.highlight", line.getHighlightColor(), HighwaySignColorPresets.WHITE, line::setHighlightColor,
+            line.getHighlightArea().getValueTranslation(), () -> highlightAreaOption(line), (graphics, button, color) -> {
+                if (line.hasHighlight()) {
+                    graphics.fill(button.iconX(), button.iconY(), button.iconX() + EditorIcon.SIZE, button.iconY() + EditorIcon.SIZE, line.getHighlightColor());
+                }
+                EditorIcon.HIGHLIGHT.draw(graphics, button.iconX(), button.iconY(), line.hasHighlight() && isBright(line.getHighlightColor()) ? 0 : color);
+            });
+        x += colorsWidth + gap;
+
+        lineLabels.add(new Label(Component.translatable(KEY + "line.group.arrow"), x, captionY, GROUP_COLOR));
+        final Component arrow = Component.translatable(KEY + "line.arrow", line.getArrow().getValueTranslation());
+        addLineWidget(new EditorButton(x, y, WIDGET_SIZE + 2, WIDGET_SIZE, Role.SETTING, arrow, () -> {
+            line.setArrow(cycle(HighwayArrow.values(), line.getArrow()));
+            requestRebuild();
+        }).face((graphics, button, color) -> drawArrowFace(graphics, button, line.getArrow(), color)).tip(arrow));
+        final Component side = Component.translatable(KEY + "line.arrow_side", Component.translatable(KEY + "arrow_side." + line.getArrowSide().getName()));
+        addLineWidget(new EditorButton(x + WIDGET_SIZE + 4, y, WIDGET_SIZE + 4, WIDGET_SIZE, Role.SETTING, side, () -> {
+            line.setArrowSide(cycle(ArrowSide.values(), line.getArrowSide()));
+            requestRebuild();
+        }).icon(arrowSideIcon(line.getArrowSide())).enabled(line.getArrow().isVisible()).tip(side));
+    }
+
+    private void addAlignmentButton(int x, int y, HighwaySignLine line, TextAlignment alignment, EditorIcon icon) {
+        final Component tooltip = Component.translatable(KEY + "line.alignment", alignment.getValueTranslation());
+        addLineWidget(new EditorButton(x, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, tooltip, () -> {
+            line.setAlignment(alignment);
+            requestRebuild();
+        }).icon(icon).selected(line.getAlignment() == alignment).tip(tooltip));
     }
 
     /**
      * A button to pick an optional color of a line. Click opens the color picker, shift-click resets the color.
-     * @param unsetLabel Shown on the button while no color is set.
      * @param current The current color or {@link HighwaySignLine#NO_COLOR}.
      * @param initial The color the picker starts with if no color is set.
+     * @param details Shown after the color in the tooltip if a color is set. Can be {@code null}.
+     * @param option Creates the additional setting shown in the color picker.
      */
-    private void addLineColorButton(int x, int y, String unsetLabel, String tooltipKey, int current, int initial, IntConsumer setter) {
+    private void addLineColorButton(int x, int y, String tooltipKey, int current, int initial, IntConsumer setter,
+        Component details, Supplier<ColorPickerScreen.Option<?>> option, EditorButton.Face face) {
         final boolean isSet = current != HighwaySignLine.NO_COLOR;
-        Component colorName = isSet ? Component.literal(String.format("#%06X", current & 0xFFFFFF)) : Component.translatable(KEY + tooltipKey + ".none");
-        addRenderableWidget(Button.builder(isSet ? Component.empty() : Component.literal(unsetLabel), b -> {
+        MutableComponent colorName = isSet ? Component.literal(hex(current)) : Component.translatable(KEY + tooltipKey + ".none");
+        if (isSet && details != null) {
+            colorName.append(", ").append(details);
+        }
+        final Component tooltip = Component.translatable(KEY + tooltipKey, colorName);
+        addLineWidget(new EditorButton(x, y, WIDGET_SIZE, WIDGET_SIZE, Role.SETTING, tooltip, () -> {
             if (hasShiftDown()) {
                 setter.accept(HighwaySignLine.NO_COLOR);
                 requestRebuild();
                 return;
             }
-            openColorPicker(isSet ? current : initial, setter);
-        }).bounds(x, y, SWATCH_SIZE, WIDGET_HEIGHT).tooltip(Tooltip.create(Component.translatable(KEY + tooltipKey, colorName))).build());
-        if (isSet) {
-            swatches.add(new Swatch(x, y, current, false));
+            openColorPicker(isSet ? current : initial, setter, option.get());
+        }).face(face).tip(tooltip));
+    }
+
+    private static ColorPickerScreen.Option<Boolean> arrowColorOption(HighwaySignLine line) {
+        return new ColorPickerScreen.Option<>(Component.translatable(KEY + "line.arrow_color"), List.of(true, false), line.arrowUsesLineColor(),
+            useLineColor -> Component.translatable(KEY + "line.arrow_color." + (useLineColor ? "line" : "sign")), line::setArrowUsesLineColor);
+    }
+
+    private static ColorPickerScreen.Option<HighlightArea> highlightAreaOption(HighwaySignLine line) {
+        return new ColorPickerScreen.Option<>(Component.translatable(KEY + "line.highlight_area"), List.of(HighlightArea.values()), line.getHighlightArea(),
+            HighlightArea::getValueTranslation, line::setHighlightArea);
+    }
+
+    /**
+     * Opens the color picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes.
+     * @param option An additional setting shown in the picker or {@code null}.
+     */
+    private void openColorPicker(int initialColor, IntConsumer setter, ColorPickerScreen.Option<?> option) {
+        if (minecraft != null) {
+            minecraft.setScreen(new ColorPickerScreen(this, initialColor, setter, option));
         }
     }
 
-    /** Opens the color picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
-    private void openColorPicker(int initialColor, IntConsumer setter) {
+    /** Opens the symbol picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
+    private void openSymbolPicker(HighwaySignLine line) {
         if (minecraft != null) {
-            minecraft.setScreen(new ColorPickerScreen(this, initialColor, setter));
+            minecraft.setScreen(new SymbolPickerScreen(this, data, line));
+        }
+    }
+
+    /** Opens the template picker on top of this screen. The editor is shown again (and rebuilt) when the picker closes. */
+    private void openTemplatePicker() {
+        if (minecraft != null) {
+            minecraft.setScreen(new TemplatePickerScreen(this, template -> replaceContent(template, "template_applied")));
         }
     }
 
@@ -328,38 +608,52 @@ public class HighwaySignEditorScreen extends Screen {
         return SCALES[Math.floorMod(index + direction, SCALES.length)];
     }
 
-    private static String alignmentSymbol(TextAlignment alignment) {
-        return switch (alignment) {
-            case LEFT -> "⇤";
-            case RIGHT -> "⇥";
-            default -> "↔";
-        };
+    /** @return The next value, or the previous one while shift is held. */
+    private static <T extends Enum<T>> T cycle(T[] values, T current) {
+        return values[Math.floorMod(current.ordinal() + (hasShiftDown() ? -1 : 1), values.length)];
     }
 
-    private static String arrowSideSymbol(ArrowSide side) {
+    private static String hex(int color) {
+        return String.format(Locale.ROOT, "#%06X", color & 0xFFFFFF);
+    }
+
+    /** @return Whether black is easier to read on this color than white. */
+    private static boolean isBright(int color) {
+        return ((color >> 16) & 0xFF) * 0.3f + ((color >> 8) & 0xFF) * 0.59f + (color & 0xFF) * 0.11f > 140;
+    }
+
+    private static EditorIcon arrowSideIcon(ArrowSide side) {
         return switch (side) {
-            case RIGHT -> "\u25A1\u25B6";
-            case LEFT_OF_TEXT -> "\u25C0T";
-            case RIGHT_OF_TEXT -> "T\u25B6";
-            default -> "\u25C0\u25A1";
+            case RIGHT -> EditorIcon.ARROW_RIGHT_EDGE;
+            case LEFT_OF_TEXT -> EditorIcon.ARROW_LEFT_OF_TEXT;
+            case RIGHT_OF_TEXT -> EditorIcon.ARROW_RIGHT_OF_TEXT;
+            default -> EditorIcon.ARROW_LEFT_EDGE;
         };
     }
 
-    private static String arrowSymbol(HighwayArrow arrow) {
-        return switch (arrow) {
-            case UP -> "↑";
-            case UP_LEFT -> "↖";
-            case UP_RIGHT -> "↗";
-            case LEFT -> "←";
-            case RIGHT -> "→";
-            case DOWN -> "↓";
-            case DOWN_LEFT -> "↙";
-            case DOWN_RIGHT -> "↘";
-            case EXIT_LEFT -> "↰";
-            case EXIT_RIGHT -> "↱";
-            default -> "-";
-        };
+    // --- Button faces ---
+
+    private static void drawSwatch(GuiGraphics graphics, EditorButton button, int color) {
+        graphics.fill(button.getX() + 2, button.getY() + 2, button.getX() + button.getWidth() - 2, button.getY() + button.getHeight() - 2, color | 0xFF000000);
     }
+
+    private static void drawHues(GuiGraphics graphics, EditorButton button) {
+        final int hueWidth = button.getWidth() - 4;
+        for (int i = 0; i < hueWidth; i++) {
+            final int x = button.getX() + 2 + i;
+            graphics.fill(x, button.getY() + 2, x + 1, button.getY() + button.getHeight() - 2, 0xFF000000 | Mth.hsvToRgb(i / (float)hueWidth, 0.8f, 1.0f));
+        }
+    }
+
+    private static void drawArrowFace(GuiGraphics graphics, EditorButton button, HighwayArrow arrow, int color) {
+        if (arrow.isVisible()) {
+            HighwaySignPreview.drawArrow(graphics, button.iconX(), button.iconY(), 1.0f, arrow, 0, 0, EditorIcon.SIZE, color);
+        } else {
+            graphics.fill(button.iconX() + 3, button.iconY() + 5, button.iconX() + 9, button.iconY() + 6, color);
+        }
+    }
+
+    // --- Actions ---
 
     /** Copies content and styles of the edited sign (including unsaved changes) to the clipboard. */
     private void copy() {
@@ -369,19 +663,25 @@ public class HighwaySignEditorScreen extends Screen {
 
     /** Replaces everything in the editor with the copied sign. Applied to the world when "Done" is pressed. */
     private void paste() {
-        HighwaySignClipboard.paste().ifPresentOrElse(pasted -> {
-            data.set(pasted);
-            if (data.getLines().isEmpty()) {
-                data.getLines().add(new HighwaySignLine());
-            }
-            scrollOffset = 0;
-            setStatus(Component.translatable(KEY + "pasted"), false);
-        }, () -> setStatus(Component.translatable(KEY + "paste_invalid"), true));
+        HighwaySignClipboard.paste().ifPresentOrElse(pasted -> replaceContent(pasted, "pasted"),
+            () -> setStatus(Component.translatable(KEY + "paste_invalid"), true));
+    }
+
+    /** @param statusKey Translation key of the message shown afterwards. */
+    private void replaceContent(HighwaySignData content, String statusKey) {
+        data.set(content);
+        if (data.getLines().isEmpty()) {
+            data.getLines().add(new HighwaySignLine());
+        }
+        scrollOffset = 0;
+        selectedLine = 0;
+        setStatus(Component.translatable(KEY + statusKey), false);
     }
 
     private void setStatus(Component text, boolean error) {
         status = text;
         statusIsError = error;
+        statusTicks = 0;
         requestRebuild();
     }
 
@@ -415,6 +715,9 @@ public class HighwaySignEditorScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (status != null && !statusIsError && !waitingForServer && ++statusTicks > STATUS_TICKS) {
+            status = null;
+        }
         if (waitingForServer && ++waitTicks > SERVER_TIMEOUT_TICKS) {
             waitingForServer = false;
             setStatus(Component.translatable(KEY + "error.timeout"), true);
@@ -424,123 +727,151 @@ public class HighwaySignEditorScreen extends Screen {
         }
     }
 
+    // --- Input ---
+
+    /** Selects the line whose text box was clicked or reached with the tab key. */
+    @Override
+    public void setFocused(GuiEventListener listener) {
+        super.setFocused(listener);
+        for (LineBox line : lineBoxes) {
+            if (line.box() == listener && line.index() != selectedLine) {
+                selectedLine = line.index();
+                needsLineRebuild = true;
+            }
+        }
+    }
+
+    private int scrollbarX() {
+        return left() + contentWidth() - SCROLLBAR_WIDTH - 2;
+    }
+
+    private boolean canScroll() {
+        return tab == Tab.TEXT && maxScrollOffset() > 0;
+    }
+
+    private void scrollTo(int offset) {
+        offset = Mth.clamp(offset, 0, maxScrollOffset());
+        if (offset != scrollOffset) {
+            scrollOffset = offset;
+            requestRebuild();
+        }
+    }
+
+    private void dragScrollbar(double mouseY) {
+        final double position = (mouseY - linesTop()) / (visibleLines * ROW_STEP);
+        scrollTo((int)Math.round(position * data.getLines().size() - visibleLines / 2.0));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && canScroll() && mouseX >= scrollbarX() - 1 && mouseX < left() + contentWidth()
+            && mouseY >= linesTop() && mouseY < linesTop() + visibleLines * ROW_STEP) {
+            draggingScrollbar = true;
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingScrollbar) {
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingScrollbar = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (mouseY >= linesTop() && data.getLines().size() > visibleLines && scrollY != 0) {
-            scrollOffset = Math.max(0, Math.min(data.getLines().size() - visibleLines, scrollOffset - (int)Math.signum(scrollY)));
-            requestRebuild();
+        if (canScroll() && mouseY >= linesTop()) {
+            scrollTo(scrollOffset - (int)Math.signum(scrollY));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    // --- Rendering ---
+
+    /** Widgets are only replaced here, never while they handle an input event. */
+    private void applyPendingRebuild() {
         if (needsRebuild) {
             needsRebuild = false;
+            needsLineRebuild = false;
             rebuildWidgets();
+        } else if (needsLineRebuild) {
+            needsLineRebuild = false;
+            rebuildLineToolbar();
         }
+        if (focusSelectedLine) {
+            focusSelectedLine = false;
+            lineBoxes.stream().filter(x -> x.index() == selectedLine).findFirst().ifPresent(x -> setFocused(x.box()));
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        applyPendingRebuild();
 
         // Draws the background (see below) and all widgets.
         super.render(graphics, mouseX, mouseY, partialTick);
-
-        for (Swatch swatch : swatches) {
-            graphics.fill(swatch.x() + 3, swatch.y() + 3, swatch.x() + SWATCH_SIZE - 3, swatch.y() + WIDGET_HEIGHT - 3, swatch.color());
-            if (swatch.selected()) {
-                graphics.renderOutline(swatch.x() + 1, swatch.y() + 1, SWATCH_SIZE - 2, WIDGET_HEIGHT - 2, 0xFFFFFFFF);
-            }
-        }
-
-        if (data.getLines().size() > visibleLines) {
-            Component scroll = Component.literal((scrollOffset + 1) + "-" + Math.min(data.getLines().size(), scrollOffset + visibleLines) + " / " + data.getLines().size());
-            graphics.drawString(font, scroll, left() + CONTENT_WIDTH - font.width(scroll), 5, 0xFFA0A0A0);
-        }
-
-        if (status != null) {
-            graphics.drawCenteredString(font, status, width / 2, height - 36, statusIsError ? STATUS_COLOR : TEXT_COLOR);
-        }
     }
 
     /** Draws everything behind the widgets. {@link Screen#render} calls this before it draws the widgets. */
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 5, TEXT_COLOR);
+        // Messages replace the title, there is no other free space on small screens.
+        graphics.drawCenteredString(font, status == null ? title : status, width / 2, TITLE_Y, status != null && statusIsError ? STATUS_COLOR : TEXT_COLOR);
         renderPreview(graphics);
 
+        for (Panel panel : panels) {
+            graphics.fill(panel.x(), panel.y(), panel.x() + panel.width(), panel.y() + panel.height(), PANEL_COLOR);
+            graphics.renderOutline(panel.x(), panel.y(), panel.width(), panel.height(), PANEL_BORDER_COLOR);
+        }
+        if (tab == Tab.TEXT) {
+            renderLineNumbers(graphics);
+        }
         for (Label label : labels) {
-            graphics.drawString(font, label.text(), label.x(), label.y(), TEXT_COLOR);
+            graphics.drawString(font, label.text(), label.x(), label.y(), label.color());
+        }
+        for (Label label : lineLabels) {
+            graphics.drawString(font, label.text(), label.x(), label.y(), label.color());
         }
     }
 
-    /** Draws the sign using the same layout as the in-world renderer. */
+    private void renderLineNumbers(GuiGraphics graphics) {
+        for (LineBox line : lineBoxes) {
+            final int y = line.box().getY() - 1;
+            final boolean selected = line.index() == selectedLine;
+            if (selected) {
+                graphics.fill(left() + 1, y - 1, scrollbarX() - 1, y + WIDGET_SIZE + 1, SELECTED_ROW_COLOR);
+            }
+            final String number = Integer.toString(line.index() + 1);
+            graphics.drawString(font, number, left() + (LINE_NUMBER_WIDTH - font.width(number) + 1) / 2, y + 4, selected ? TEXT_COLOR : HINT_COLOR);
+        }
+
+        if (canScroll()) {
+            final int trackHeight = visibleLines * ROW_STEP - 2;
+            final int count = data.getLines().size();
+            final int barTop = linesTop() + trackHeight * scrollOffset / count;
+            final int barBottom = linesTop() + trackHeight * (scrollOffset + visibleLines) / count;
+            graphics.fill(scrollbarX(), linesTop(), scrollbarX() + SCROLLBAR_WIDTH, linesTop() + trackHeight, 0xFF202020);
+            graphics.fill(scrollbarX(), barTop, scrollbarX() + SCROLLBAR_WIDTH, barBottom, draggingScrollbar ? TEXT_COLOR : HINT_COLOR);
+        }
+    }
+
     private void renderPreview(GuiGraphics graphics) {
-        final float pixelsPerBlock = Math.min(48.0f, Math.min((float)CONTENT_WIDTH / data.getWidth(), (float)PREVIEW_HEIGHT / data.getHeight()));
+        final int previewHeight = previewHeight();
+        final float pixelsPerBlock = Math.min(MAX_PREVIEW_SCALE, Math.min((float)contentWidth() / data.getWidth(), (float)previewHeight / data.getHeight()));
         final int w = Math.round(data.getWidth() * pixelsPerBlock);
         final int h = Math.round(data.getHeight() * pixelsPerBlock);
-        final int x = (width - w) / 2;
-        final int y = PREVIEW_TOP + (PREVIEW_HEIGHT - h) / 2;
-        final int textColor = data.getTextColor();
-
-        graphics.fill(x, y, x + w, y + h, data.getBackgroundColor());
-        if (data.hasBorder()) {
-            int b = Math.max(1, Math.round(pixelsPerBlock / 16.0f));
-            graphics.fill(x, y, x + w, y + b, textColor);
-            graphics.fill(x, y + h - b, x + w, y + h, textColor);
-            graphics.fill(x, y, x + b, y + h, textColor);
-            graphics.fill(x + w - b, y, x + w, y + h, textColor);
-        }
-
-        HighwaySignLayout layout = HighwaySignLayout.compute(data, font::width, font.lineHeight);
-        for (LineLayout line : layout.getLines()) {
-            final int lineColor = line.color();
-            if (line.hasHighlight()) {
-                graphics.fill(
-                    Math.round(x + line.boxX0() * pixelsPerBlock), Math.round(y + line.boxY0() * pixelsPerBlock),
-                    Math.round(x + line.boxX1() * pixelsPerBlock), Math.round(y + line.boxY1() * pixelsPerBlock),
-                    line.highlightColor()
-                );
-            }
-
-            if (line.hasText()) {
-                graphics.pose().pushPose();
-                graphics.pose().translate(x + line.textX() * pixelsPerBlock, y + line.textY() * pixelsPerBlock, 0);
-                float s = line.textScale() * pixelsPerBlock;
-                graphics.pose().scale(s, s, 1);
-                graphics.drawString(font, line.text(), 0, 0, lineColor, false);
-                graphics.pose().popPose();
-            }
-
-            if (line.hasArrow()) {
-                drawArrow(graphics, x, y, pixelsPerBlock, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), textColor);
-            }
-        }
-
-        for (ArrowLayout lane : layout.getLaneArrows()) {
-            drawArrow(graphics, x, y, pixelsPerBlock, lane.arrow(), lane.x(), lane.y(), lane.size(), textColor);
-        }
-    }
-
-    /**
-     * Draws an arrow of the preview.
-     * @param x Left edge of the preview on screen.
-     * @param y Top edge of the preview on screen.
-     * @param ax Left edge of the arrow in layout (block) coordinates.
-     * @param ay Top edge of the arrow in layout (block) coordinates.
-     */
-    private static void drawArrow(GuiGraphics graphics, int x, int y, float pixelsPerBlock, HighwayArrow arrow, float ax, float ay, float size, int color) {
-        final int cell = 32;
-        final int atlasWidth = cell * HighwayArrow.ATLAS_COLUMNS;
-        final int atlasHeight = cell * HighwayArrow.ATLAS_ROWS;
-        graphics.pose().pushPose();
-        graphics.pose().translate(x + ax * pixelsPerBlock, y + ay * pixelsPerBlock, 0);
-        float s = size * pixelsPerBlock / cell;
-        graphics.pose().scale(s, s, 1);
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(((color >> 16) & 0xFF) / 255.0f, ((color >> 8) & 0xFF) / 255.0f, (color & 0xFF) / 255.0f, 1.0f);
-        graphics.blit(HighwaySignBlockEntityRenderer.ARROWS_TEXTURE, 0, 0, cell, cell, arrow.getU0() * atlasWidth, arrow.getV0() * atlasHeight, cell, cell, atlasWidth, atlasHeight);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RenderSystem.disableBlend();
-        graphics.pose().popPose();
+        HighwaySignPreview.draw(graphics, font, data, (width - w) / 2, PREVIEW_TOP + (previewHeight - h) / 2, pixelsPerBlock);
     }
 }

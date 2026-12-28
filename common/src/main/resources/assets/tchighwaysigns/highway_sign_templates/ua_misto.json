@@ -1,0 +1,12 @@
+{
+    "category": "ukraine",
+    "width": 4,
+    "height": 2,
+    "background": "#FFFFFF",
+    "text_color": "#000000",
+    "font": "road_ua",
+    "lines": [
+        { "text": "Одеса", "scale": 2 },
+        { "text": "Odesa", "scale": 1.5 }
+    ]
+}

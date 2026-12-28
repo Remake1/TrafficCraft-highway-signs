@@ -1,0 +1,15 @@
+{
+    "category": "spain",
+    "width": 6,
+    "height": 3,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "{es_autovia|A-2}", "scale": 1.75 },
+        { "text": "Zaragoza", "scale": 1.75 },
+        { "text": "Barcelona", "scale": 1.75 }
+    ],
+    "lanes": ["down", "down"],
+    "lane_scale": 2
+}

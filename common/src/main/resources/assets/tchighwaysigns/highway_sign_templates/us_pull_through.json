@@ -1,0 +1,14 @@
+{
+    "category": "usa",
+    "width": 6,
+    "height": 3,
+    "background": "#00915A",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "{us_interstate|95} NORTH", "scale": 1.75 },
+        { "text": "New York", "scale": 2 }
+    ],
+    "lanes": ["down", "down"],
+    "lane_scale": 2
+}

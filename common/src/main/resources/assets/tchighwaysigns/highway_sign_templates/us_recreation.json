@@ -1,0 +1,13 @@
+{
+    "category": "usa",
+    "width": 5,
+    "height": 2,
+    "background": "#955129",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "Yellowstone", "scale": 1.5 },
+        { "text": "National Park", "scale": 1.5 },
+        { "text": "", "scale": 1.75, "arrow": "right", "arrow_side": "left_of_text" }
+    ]
+}

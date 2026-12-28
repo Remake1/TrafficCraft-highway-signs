@@ -1,0 +1,15 @@
+{
+    "category": "ukraine",
+    "width": 6,
+    "height": 3,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "{ua_international|М-06}{ua_european|E 471} Львів    73", "scale": 1.5, "align": "left", "arrow": "up", "arrow_side": "left" },
+        { "text": "                                                Lviv", "scale": 1, "align": "left" },
+        { "text": "{ua_regional|Т-14-18} Дрогобич    40", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left" },
+        { "text": "                                   Drohobych", "scale": 1, "align": "left" },
+        { "text": "{train_station} ст. Стрий                   2", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left", "text_color": "#000000", "highlight": "#FFFFFF", "highlight_area": "full_width", "stick_to_bottom": true }
+    ]
+}

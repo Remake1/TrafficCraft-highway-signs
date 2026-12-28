@@ -7,11 +7,17 @@ import com.mojang.math.Axis;
 import dev.remake1.tchighwaysigns.HighwaySigns;
 import dev.remake1.tchighwaysigns.block.HighwaySignBlock;
 import dev.remake1.tchighwaysigns.block.entity.HighwaySignBlockEntity;
+import dev.remake1.tchighwaysigns.client.HighwaySymbolRenderer;
+import dev.remake1.tchighwaysigns.client.HighwaySymbols;
 import dev.remake1.tchighwaysigns.config.ModClientConfig;
 import dev.remake1.tchighwaysigns.data.HighwayArrow;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.ArrowLayout;
 import dev.remake1.tchighwaysigns.data.HighwaySignLayout.LineLayout;
+import dev.remake1.tchighwaysigns.data.HighwaySignLayout.SymbolRun;
+import dev.remake1.tchighwaysigns.data.HighwaySignLayout.TextRun;
+import dev.remake1.tchighwaysigns.data.RoundedCorners;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -20,12 +26,14 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Renders text and arrows of a highway sign. The panel itself (background and border) is part of the baked
+ * Renders text, symbols and arrows of a highway sign. The panel itself (background and border) is part of the baked
  * block model, so only the dynamic content is drawn here. The layout is cached in the block entity, so this
  * renderer does no text measuring per frame.
  */
@@ -38,6 +46,14 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
     private static final float BOX_Z = 0.001f;
     private static final float TEXT_Z = 0.002f;
     private static final float ARROW_Z = 0.003f;
+    /** Distance between a symbol and its label. */
+    private static final float LABEL_OFFSET = 0.001f;
+    /**
+     * Added to the distance between two layers per squared block of camera distance. The precision of the depth buffer
+     * decreases with the square of the distance, so layers with a fixed distance flicker when seen from far away.
+     * Less than the polygon offset of the text, so boxes always stay behind the text.
+     */
+    private static final float OFFSET_PER_SQR_BLOCK = 3.0e-6f;
     private static final int DEFAULT_VIEW_DISTANCE = 96;
 
     private final Font font;
@@ -53,7 +69,7 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
             return;
         }
 
-        HighwaySignLayout layout = blockEntity.getLayout(font::width, font.lineHeight);
+        HighwaySignLayout layout = blockEntity.getLayout(font.getSplitter()::stringWidth, font.lineHeight, HighwaySymbols::get, HighwaySymbols.getVersion());
         if (layout.isEmpty()) {
             return;
         }
@@ -67,36 +83,66 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
         // Origin: top left corner of the front face. Layout coordinates point down, so y is negated below.
         poseStack.translate(-0.5f, layout.getHeight() - 0.5f, -FACE_OFFSET);
 
-        // Arrows always use the text color of the sign. Only the text uses the (optional) color of its line.
-        final int signTextColor = blockEntity.getData().getTextColor();
+        final Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final float distanceOffset = (float)blockEntity.getBlockPos().distToCenterSqr(camera) * OFFSET_PER_SQR_BLOCK;
+
         for (LineLayout line : layout.getLines()) {
             final int color = line.color();
             if (line.hasHighlight()) {
-                renderBox(poseStack, bufferSource, line, packedLight);
+                renderBox(poseStack, bufferSource, line, BOX_Z + distanceOffset, packedLight);
             }
 
-            if (line.hasText()) {
+            for (TextRun text : line.texts()) {
                 poseStack.pushPose();
-                poseStack.translate(line.textX(), -line.textY(), TEXT_Z);
+                poseStack.translate(text.x(), -line.textY(), TEXT_Z);
                 poseStack.scale(line.textScale(), -line.textScale(), line.textScale());
-                font.drawInBatch(line.text(), 0, 0, color, false, poseStack.last().pose(), bufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, packedLight);
+                font.drawInBatch(text.text(), 0, 0, color, false, poseStack.last().pose(), bufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, packedLight);
                 poseStack.popPose();
             }
 
             if (line.hasArrow()) {
-                renderArrow(poseStack, bufferSource, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), signTextColor, packedLight);
+                renderArrow(poseStack, bufferSource, line.arrow(), line.arrowX(), line.arrowY(), line.arrowSize(), line.arrowColor(), packedLight);
             }
         }
 
+        // Lane arrows don't belong to a line, they always use the text color of the sign.
+        final int signTextColor = blockEntity.getData().getTextColor();
         for (ArrowLayout lane : layout.getLaneArrows()) {
             renderArrow(poseStack, bufferSource, lane.arrow(), lane.x(), lane.y(), lane.size(), signTextColor, packedLight);
         }
 
+        renderSymbols(layout, poseStack, bufferSource, distanceOffset, packedLight);
+
         poseStack.popPose();
     }
 
-    /** Draws the colored box behind the text, using the white cell of the arrow atlas. Shaded like the sign panel. */
-    private void renderBox(PoseStack poseStack, MultiBufferSource bufferSource, LineLayout line, int packedLight) {
+    /** Draws all icons first and all labels afterwards, so that each of them can be drawn in one batch. */
+    private void renderSymbols(HighwaySignLayout layout, PoseStack poseStack, MultiBufferSource bufferSource, float distanceOffset, int packedLight) {
+        if (layout.getLines().stream().allMatch(x -> x.symbols().isEmpty())) {
+            return;
+        }
+
+        poseStack.pushPose();
+        poseStack.scale(1, -1, 1);
+        final RenderType renderType = RenderType.textPolygonOffset(InventoryMenu.BLOCK_ATLAS);
+        for (LineLayout line : layout.getLines()) {
+            for (SymbolRun symbol : line.symbols()) {
+                HighwaySymbolRenderer.drawIcon(poseStack.last().pose(), bufferSource, renderType, symbol, line.color(), TEXT_Z, packedLight);
+            }
+        }
+
+        // Icons and labels have the same polygon offset, so only their distance keeps them apart.
+        final float labelZ = TEXT_Z + LABEL_OFFSET + distanceOffset;
+        for (LineLayout line : layout.getLines()) {
+            for (SymbolRun symbol : line.symbols()) {
+                HighwaySymbolRenderer.drawLabel(font, poseStack, bufferSource, Font.DisplayMode.POLYGON_OFFSET, symbol, labelZ, packedLight);
+            }
+        }
+        poseStack.popPose();
+    }
+
+    /** Draws the colored box behind a line, using the white cell of the arrow atlas. Shaded like the sign panel. */
+    private void renderBox(PoseStack poseStack, MultiBufferSource bufferSource, LineLayout line, float z, int packedLight) {
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(ARROWS_TEXTURE));
         PoseStack.Pose pose = poseStack.last();
 
@@ -107,10 +153,7 @@ public class HighwaySignBlockEntityRenderer implements BlockEntityRenderer<Highw
         float u = HighwayArrow.WHITE_U;
         float v = HighwayArrow.WHITE_V;
 
-        vertex(consumer, pose, line.boxX0(), -line.boxY0(), BOX_Z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, line.boxX0(), -line.boxY1(), BOX_Z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, line.boxX1(), -line.boxY1(), BOX_Z, u, v, r, g, b, packedLight);
-        vertex(consumer, pose, line.boxX1(), -line.boxY0(), BOX_Z, u, v, r, g, b, packedLight);
+        RoundedCorners.forEachQuadPoint(line.boxShape(), (x, y) -> vertex(consumer, pose, x, -y, z, u, v, r, g, b, packedLight));
     }
 
     /**

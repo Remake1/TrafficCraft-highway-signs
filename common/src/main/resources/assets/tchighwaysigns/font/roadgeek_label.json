@@ -1,0 +1,9 @@
+{
+    "providers": [
+        { "type": "ttf", "file": "tchighwaysigns:roadgeek_d.ttf", "size": 12.25, "oversample": 8 },
+        { "type": "ttf", "file": "tchighwaysigns:overpass.ttf", "size": 10, "oversample": 8 },
+        { "type": "reference", "id": "minecraft:include/space" },
+        { "type": "reference", "id": "minecraft:include/default", "filter": { "uniform": false } },
+        { "type": "reference", "id": "minecraft:include/unifont" }
+    ]
+}

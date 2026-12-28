@@ -1,0 +1,22 @@
+{
+    "category": "usa",
+    "height": 15,
+    "label": {
+        "color": "#FFFFFF",
+        "margin": 2.5,
+        "top": 4.5,
+        "height": 7,
+        "example": "95"
+    },
+    "variants": [
+        {
+            "max_label": 2,
+            "texture": "tchighwaysigns:block/highway_sign/symbols/us_interstate",
+            "width": 15
+        },
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/us_interstate_wide",
+            "width": 19
+        }
+    ]
+}

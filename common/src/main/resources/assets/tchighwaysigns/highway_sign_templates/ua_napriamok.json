@@ -1,0 +1,15 @@
+{
+    "category": "ukraine",
+    "width": 4,
+    "height": 3,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "road_ua",
+    "lines": [
+        { "text": "{ua_international|М-03}{ua_european|E 40}", "scale": 1.5, "align": "left" },
+        { "text": "Харків", "scale": 1.75, "align": "left" },
+        { "text": "Kharkiv", "scale": 1.25, "align": "left" },
+        { "text": "Суми", "scale": 1.75, "align": "left", "arrow": "up_right", "arrow_side": "right" },
+        { "text": "Sumy", "scale": 1.25, "align": "left" }
+    ]
+}
