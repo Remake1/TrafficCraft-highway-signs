@@ -1,0 +1,12 @@
+{
+    "category": "netherlands",
+    "width": 5,
+    "height": 2,
+    "background": "#005BBF",
+    "text_color": "#FFFFFF",
+    "font": "roadgeek",
+    "lines": [
+        { "text": "{nl_autoweg|N33} Assen", "scale": 1.5, "align": "left", "arrow": "left", "arrow_side": "left" },
+        { "text": "{nl_autosnelweg|A7} Groningen", "scale": 1.5, "align": "left", "arrow": "right", "arrow_side": "left" }
+    ]
+}

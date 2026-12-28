@@ -1,0 +1,18 @@
+{
+    "category": "poland",
+    "height": 11,
+    "label": {
+        "color": "#000000",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "example": "142"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/pl_yellow",
+            "width": 20,
+            "cap": 2
+        }
+    ]
+}

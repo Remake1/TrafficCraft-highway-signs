@@ -1,0 +1,12 @@
+{
+    "category": "ukraine",
+    "width": 4,
+    "height": 2,
+    "background": "#FFCC00",
+    "text_color": "#000000",
+    "font": "road_ua",
+    "lines": [
+        { "text": "об'їзд", "scale": 2, "align": "left", "arrow": "up", "arrow_side": "left" },
+        { "text": "     detour", "scale": 2, "align": "left" }
+    ]
+}

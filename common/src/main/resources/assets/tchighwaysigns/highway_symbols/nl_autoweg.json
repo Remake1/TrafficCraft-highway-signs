@@ -1,0 +1,19 @@
+{
+    "category": "netherlands",
+    "height": 11,
+    "label": {
+        "color": "#000000",
+        "margin": 3,
+        "top": 2,
+        "height": 7,
+        "prefix": "N",
+        "example": "N33"
+    },
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/nl_autoweg",
+            "width": 17,
+            "cap": 2
+        }
+    ]
+}

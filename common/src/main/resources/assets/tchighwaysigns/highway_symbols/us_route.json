@@ -1,0 +1,22 @@
+{
+    "category": "usa",
+    "height": 15,
+    "label": {
+        "color": "#000000",
+        "margin": 1.75,
+        "top": 4,
+        "height": 7,
+        "example": "66"
+    },
+    "variants": [
+        {
+            "max_label": 2,
+            "texture": "tchighwaysigns:block/highway_sign/symbols/us_route",
+            "width": 15
+        },
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/us_route_wide",
+            "width": 19
+        }
+    ]
+}

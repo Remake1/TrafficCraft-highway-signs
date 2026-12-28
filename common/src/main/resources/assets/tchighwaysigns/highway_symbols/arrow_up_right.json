@@ -1,0 +1,11 @@
+{
+    "category": "arrows",
+    "height": 8.8,
+    "tint": true,
+    "variants": [
+        {
+            "texture": "tchighwaysigns:block/highway_sign/symbols/arrow_up_right",
+            "width": 8.8
+        }
+    ]
+}
